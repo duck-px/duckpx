@@ -189,8 +189,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zipmerge
 
-      - name: Build the Rust helpers (iptvcheck for Online TV)
-        # Optional: without it Online TV checks channels with its built-in C check.
+      - name: Build the Rust helpers (iptvcheck for Online TV, cardscan for Card Cleanup)
+        # Optional: without them Online TV and Card Cleanup use their built-in C code.
         continue-on-error: true
         run: |
           if ! command -v rustup >/dev/null 2>&1; then
@@ -198,9 +198,12 @@ jobs:
             . "$HOME/.cargo/env"
           fi
           rustup target add aarch64-unknown-linux-musl
-          cargo build --release --manifest-path workspace/all/iptvcheck/Cargo.toml --target aarch64-unknown-linux-musl
+          T=aarch64-unknown-linux-musl
+          cargo build --release --manifest-path workspace/all/iptvcheck/Cargo.toml --target $T
+          cargo build --release --manifest-path workspace/all/cardscan/Cargo.toml --target $T
           for p in tg5040 tg5050; do
-            cp workspace/all/iptvcheck/target/aarch64-unknown-linux-musl/release/iptvcheck "skeleton/SYSTEM/$p/paks/Tools/Media Player.pak/"
+            cp workspace/all/iptvcheck/target/$T/release/iptvcheck "skeleton/SYSTEM/$p/paks/Tools/Media Player.pak/"
+            cp workspace/all/cardscan/target/$T/release/cardscan "skeleton/SYSTEM/$p/paks/Tools/Game Check.pak/"
           done
 
       - name: Setup

@@ -2882,14 +2882,14 @@ HcmV?d00001
 
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\220\321\203\320\264\320\270\320\276\320\272\320\275\320\270\320\263\320\270.pak/launch.sh" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\220\321\203\320\264\320\270\320\276\320\272\320\275\320\270\320\263\320\270.pak/launch.sh"
 new file mode 100755
-index 0000000..f8504d6
+index 0000000..db3446f
 --- /dev/null
 +++ "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\220\321\203\320\264\320\270\320\276\320\272\320\275\320\270\320\263\320\270.pak/launch.sh"
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Аудиокниги»
 +export NX_START=audiobooks
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\220\321\203\320\264\320\270\320\276\320\272\320\275\320\270\320\263\320\270.pak/pad.txt" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\220\321\203\320\264\320\270\320\276\320\272\320\275\320\270\320\263\320\270.pak/pad.txt"
 new file mode 100644
 index 0000000..5de6d19
@@ -3451,14 +3451,14 @@ HcmV?d00001
 
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\222\320\270\320\275\320\270\320\273.pak/launch.sh" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\222\320\270\320\275\320\270\320\273.pak/launch.sh"
 new file mode 100755
-index 0000000..b386591
+index 0000000..164b229
 --- /dev/null
 +++ "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\222\320\270\320\275\320\270\320\273.pak/launch.sh"
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Винил»
 +export NX_START=vinyl
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\222\320\270\320\275\320\270\320\273.pak/pad.txt" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\222\320\270\320\275\320\270\320\273.pak/pad.txt"
 new file mode 100644
 index 0000000..b3b8957
@@ -3695,14 +3695,14 @@ HcmV?d00001
 
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\320\242\320\222.pak/launch.sh" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\320\242\320\222.pak/launch.sh"
 new file mode 100755
-index 0000000..4b32795
+index 0000000..ae97bcf
 --- /dev/null
 +++ "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\320\242\320\222.pak/launch.sh"
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Онлайн-ТВ»
 +export NX_START=iptv
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Media Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Media Player.pak/launch.sh"
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\320\242\320\222.pak/pad.txt" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\320\242\320\222.pak/pad.txt"
 new file mode 100644
 index 0000000..431d6b7
@@ -4113,14 +4113,14 @@ HcmV?d00001
 
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\321\200\320\260\320\264\320\270\320\276.pak/launch.sh" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\321\200\320\260\320\264\320\270\320\276.pak/launch.sh"
 new file mode 100755
-index 0000000..ec26747
+index 0000000..b545247
 --- /dev/null
 +++ "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\321\200\320\260\320\264\320\270\320\276.pak/launch.sh"
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Онлайн-радио»
 +export NX_START=radio
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\321\200\320\260\320\264\320\270\320\276.pak/pad.txt" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\236\320\275\320\273\320\260\320\271\320\275-\321\200\320\260\320\264\320\270\320\276.pak/pad.txt"
 new file mode 100644
 index 0000000..348c966
@@ -4625,13 +4625,13 @@ HcmV?d00001
 
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\247\320\270\321\202\320\260\320\273\320\272\320\260.pak/launch.sh" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\247\320\270\321\202\320\260\320\273\320\272\320\260.pak/launch.sh"
 new file mode 100755
-index 0000000..60d8024
+index 0000000..900e995
 --- /dev/null
 +++ "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\247\320\270\321\202\320\260\320\273\320\272\320\260.pak/launch.sh"
 @@ -0,0 +1,3 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Читалка»
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Reader.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Reader.pak/launch.sh"
 diff --git "a/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\247\320\270\321\202\320\260\320\273\320\272\320\260.pak/pad.txt" "b/skeleton/BASE/\320\257\321\200\320\273\321\213\320\272\320\270/\320\247\320\270\321\202\320\260\320\273\320\272\320\260.pak/pad.txt"
 new file mode 100644
 index 0000000..398f511
@@ -5376,14 +5376,14 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/applinks/abook.pak/launch.sh b/skeleton/SYSTEM/res/applinks/abook.pak/launch.sh
 new file mode 100755
-index 0000000..f8504d6
+index 0000000..db3446f
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/applinks/abook.pak/launch.sh
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Аудиокниги»
 +export NX_START=audiobooks
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git a/skeleton/SYSTEM/res/applinks/abook.pak/pad.txt b/skeleton/SYSTEM/res/applinks/abook.pak/pad.txt
 new file mode 100644
 index 0000000..5de6d19
@@ -5794,14 +5794,14 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/applinks/radio.pak/launch.sh b/skeleton/SYSTEM/res/applinks/radio.pak/launch.sh
 new file mode 100755
-index 0000000..ec26747
+index 0000000..b545247
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/applinks/radio.pak/launch.sh
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Онлайн-радио»
 +export NX_START=radio
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git a/skeleton/SYSTEM/res/applinks/radio.pak/pad.txt b/skeleton/SYSTEM/res/applinks/radio.pak/pad.txt
 new file mode 100644
 index 0000000..348c966
@@ -6306,13 +6306,13 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/applinks/reader.pak/launch.sh b/skeleton/SYSTEM/res/applinks/reader.pak/launch.sh
 new file mode 100755
-index 0000000..60d8024
+index 0000000..900e995
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/applinks/reader.pak/launch.sh
 @@ -0,0 +1,3 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Читалка»
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Reader.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Reader.pak/launch.sh"
 diff --git a/skeleton/SYSTEM/res/applinks/reader.pak/pad.txt b/skeleton/SYSTEM/res/applinks/reader.pak/pad.txt
 new file mode 100644
 index 0000000..398f511
@@ -6541,14 +6541,14 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/applinks/tv.pak/launch.sh b/skeleton/SYSTEM/res/applinks/tv.pak/launch.sh
 new file mode 100755
-index 0000000..4b32795
+index 0000000..ae97bcf
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/applinks/tv.pak/launch.sh
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Онлайн-ТВ»
 +export NX_START=iptv
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Media Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Media Player.pak/launch.sh"
 diff --git a/skeleton/SYSTEM/res/applinks/tv.pak/pad.txt b/skeleton/SYSTEM/res/applinks/tv.pak/pad.txt
 new file mode 100644
 index 0000000..431d6b7
@@ -7110,14 +7110,14 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/applinks/vinyl.pak/launch.sh b/skeleton/SYSTEM/res/applinks/vinyl.pak/launch.sh
 new file mode 100755
-index 0000000..b386591
+index 0000000..164b229
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/applinks/vinyl.pak/launch.sh
 @@ -0,0 +1,4 @@
 +#!/bin/sh
 +# NX Redux RU: main-screen shortcut «Винил»
 +export NX_START=vinyl
-+exec "$SYSTEM_PATH/$PLATFORM/paks/Tools/Music Player.pak/launch.sh"
++exec "$SYSTEM_PATH/paks/Tools/Music Player.pak/launch.sh"
 diff --git a/skeleton/SYSTEM/res/applinks/vinyl.pak/pad.txt b/skeleton/SYSTEM/res/applinks/vinyl.pak/pad.txt
 new file mode 100644
 index 0000000..b3b8957
@@ -155030,31 +155030,36 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-index 833c477..8ee7d8b 100755
+index 833c477..dfedaed 100755
 --- a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-@@ -41,6 +41,20 @@ mkdir -p "$CHEATS_PATH"
+@@ -41,6 +41,25 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
 +# NX Redux RU: the main screen's app shortcuts (Ярлыки), placed once. The release zip carries them
 +# too; this copy (ASCII names inside the system) covers a card where that folder did not unpack.
-+if [ ! -f "$SHARED_USERDATA_PATH/.nx-applinks-1" ] && [ -d "$SYSTEM_PATH/res/applinks" ]; then
++# Version 2 also repairs the start scripts of ru25 (they looked for the apps in the wrong folder).
++if [ ! -f "$SHARED_USERDATA_PATH/.nx-applinks-2" ] && [ -d "$SYSTEM_PATH/res/applinks" ]; then
 +	L="$SDCARD_PATH/Ярлыки"
 +	mkdir -p "$L/Картинки"
 +	for p in reader:Читалка abook:Аудиокниги radio:Онлайн-радио vinyl:Винил tv:Онлайн-ТВ; do
 +		id="${p%%:*}"
 +		name="${p#*:}"
-+		[ -d "$L/$name.pak" ] || cp -r "$SYSTEM_PATH/res/applinks/$id.pak" "$L/$name.pak"
++		if [ -d "$L/$name.pak" ]; then
++			cp "$SYSTEM_PATH/res/applinks/$id.pak/launch.sh" "$L/$name.pak/launch.sh"
++		else
++			cp -r "$SYSTEM_PATH/res/applinks/$id.pak" "$L/$name.pak"
++		fi
 +	done
 +	chmod +x "$L"/*.pak/launch.sh 2>/dev/null
-+	touch "$SHARED_USERDATA_PATH/.nx-applinks-1"
++	touch "$SHARED_USERDATA_PATH/.nx-applinks-2"
 +fi
 +
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Brick" ]; then
  	export DEVICE="brick"
-@@ -98,6 +112,52 @@ syslogd -S
+@@ -98,6 +117,52 @@ syslogd -S
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -155107,7 +155112,7 @@ index 833c477..8ee7d8b 100755
  
  # leds_off
  echo 0 > /sys/class/led_anim/max_scale
-@@ -320,6 +380,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -320,6 +385,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -159745,31 +159750,36 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-index 29b3b21..782e66f 100755
+index 29b3b21..ade84e8 100755
 --- a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-@@ -36,6 +36,20 @@ mkdir -p "$CHEATS_PATH"
+@@ -36,6 +36,25 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
 +# NX Redux RU: the main screen's app shortcuts (Ярлыки), placed once. The release zip carries them
 +# too; this copy (ASCII names inside the system) covers a card where that folder did not unpack.
-+if [ ! -f "$SHARED_USERDATA_PATH/.nx-applinks-1" ] && [ -d "$SYSTEM_PATH/res/applinks" ]; then
++# Version 2 also repairs the start scripts of ru25 (they looked for the apps in the wrong folder).
++if [ ! -f "$SHARED_USERDATA_PATH/.nx-applinks-2" ] && [ -d "$SYSTEM_PATH/res/applinks" ]; then
 +	L="$SDCARD_PATH/Ярлыки"
 +	mkdir -p "$L/Картинки"
 +	for p in reader:Читалка abook:Аудиокниги radio:Онлайн-радио vinyl:Винил tv:Онлайн-ТВ; do
 +		id="${p%%:*}"
 +		name="${p#*:}"
-+		[ -d "$L/$name.pak" ] || cp -r "$SYSTEM_PATH/res/applinks/$id.pak" "$L/$name.pak"
++		if [ -d "$L/$name.pak" ]; then
++			cp "$SYSTEM_PATH/res/applinks/$id.pak/launch.sh" "$L/$name.pak/launch.sh"
++		else
++			cp -r "$SYSTEM_PATH/res/applinks/$id.pak" "$L/$name.pak"
++		fi
 +	done
 +	chmod +x "$L"/*.pak/launch.sh 2>/dev/null
-+	touch "$SHARED_USERDATA_PATH/.nx-applinks-1"
++	touch "$SHARED_USERDATA_PATH/.nx-applinks-2"
 +fi
 +
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Smart Pro S" ]; then
  	export DEVICE="smartpros"
-@@ -59,6 +73,52 @@ echo 0 > /sys/class/motor/level
+@@ -59,6 +78,52 @@ echo 0 > /sys/class/motor/level
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -159822,7 +159832,7 @@ index 29b3b21..782e66f 100755
  
  echo before leds `cat /proc/uptime` >> /tmp/nextui_boottime
  
-@@ -323,6 +383,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -323,6 +388,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -163099,7 +163109,7 @@ index 0000000..a9d4116
 +	rm -rf build/
 diff --git a/workspace/all/applinks/applinks.c b/workspace/all/applinks/applinks.c
 new file mode 100644
-index 0000000..82c7f8f
+index 0000000..bf93b21
 --- /dev/null
 +++ b/workspace/all/applinks/applinks.c
 @@ -0,0 +1,730 @@
@@ -163823,8 +163833,8 @@ index 0000000..82c7f8f
 +		if (sel == 0)
 +			Bento_footer(screen, ru ? "a:создать|b:выход" : "a:create|b:exit");
 +		else
-+			Bento_footer(screen, ru ? "a:показать/скрыть|l1:выше|r1:ниже|y:картинка|x:удалить|b:выход"
-+								  : "a:show/hide|l1:up|r1:down|y:picture|x:delete|b:exit");
++			Bento_footer(screen, ru ? "a:вкл/выкл|l1,r1:порядок|y:картинка|x:удалить|b:выход"
++								  : "a:on/off|l1,r1:order|y:picture|x:delete|b:exit");
 +		GFX_flip(screen);
 +	}
 +	QuitSettings();
@@ -169706,10 +169716,10 @@ index d1a55ed..367eed7 100644
  #endif // __STREAM_PROBE_H__
 diff --git a/workspace/all/common/ui/bento.h b/workspace/all/common/ui/bento.h
 new file mode 100644
-index 0000000..b3b56f3
+index 0000000..15a75fb
 --- /dev/null
 +++ b/workspace/all/common/ui/bento.h
-@@ -0,0 +1,300 @@
+@@ -0,0 +1,317 @@
 +// NX Redux RU: "Graphite" bento kit. Dark rounded tiles, one accent colour,
 +// the duck_px logo in the header, console key icons in the footer and
 +// "@duck_px · t.me/duck_px" bottom right. Header-only: include it in one .c
@@ -169907,11 +169917,11 @@ index 0000000..b3b56f3
 +}
 +
 +// the footer tile: key icons with labels ("b:закрыть|a:обновить"), the channel on the right
-+static void Bento_footer(SDL_Surface* d, const char* spec) {
-+	int W = d->w, H = d->h, pad = BENTO_S(24), fh = BENTO_S(48), y = H - fh - BENTO_S(20);
-+	Bento_rect(d, pad, y, W - pad * 2, fh, BENTO_S(22), BENTO_TILE);
++// spec "a:open|l1,r1:sort|b:back": one or more button icons, then the label. The author's link sits on the
++// right; when the hints need its room it shrinks to "@duck_px", or is left out.
++static int bento_footer_items(SDL_Surface* d, const char* spec, int x, int cy) {
 +	TTF_Font* f = Bento_font(18);
-+	int x = pad + BENTO_S(24), cy = y + fh / 2;
++	int x0 = x;
 +	char buf[300];
 +	snprintf(buf, sizeof(buf), "%s", spec ? spec : "");
 +	for (char *save = NULL, *item = strtok_r(buf, "|", &save); item; item = strtok_r(NULL, "|", &save)) {
@@ -169919,15 +169929,32 @@ index 0000000..b3b56f3
 +		if (!colon)
 +			continue;
 +		*colon = 0;
-+		SDL_Surface* ic = GFX_buttonIcon(item, BENTO_S(30), 0);
-+		if (ic) {
-+			SDL_BlitSurface(ic, NULL, d, &(SDL_Rect){x, cy - ic->h / 2, 0, 0});
-+			x += ic->w + BENTO_S(10);
++		for (char *s2 = NULL, *key = strtok_r(item, ",", &s2); key; key = strtok_r(NULL, ",", &s2)) {
++			SDL_Surface* ic = GFX_buttonIcon(key, BENTO_S(30), 0);
++			if (ic) {
++				if (d)
++					SDL_BlitSurface(ic, NULL, d, &(SDL_Rect){x, cy - ic->h / 2, 0, 0});
++				x += ic->w + BENTO_S(8);
++			}
 +		}
-+		x += Bento_text(d, f, colon + 1, x, cy - TTF_FontHeight(f) / 2, BENTO_SOFT, 0) + BENTO_S(28);
++		x += BENTO_S(2) + Bento_text(d, f, colon + 1, x, cy - TTF_FontHeight(f) / 2, BENTO_SOFT, 0) + BENTO_S(28);
 +	}
++	return x - x0;
++}
++static void Bento_footer(SDL_Surface* d, const char* spec) {
++	int W = d->w, H = d->h, pad = BENTO_S(24), fh = BENTO_S(48), y = H - fh - BENTO_S(20);
++	Bento_rect(d, pad, y, W - pad * 2, fh, BENTO_S(22), BENTO_TILE);
++	int x = pad + BENTO_S(24), cy = y + fh / 2, right = W - pad - BENTO_S(24);
++	int used = x + bento_footer_items(d, spec, x, cy);
 +	TTF_Font* lf = Bento_font(17);
-+	Bento_text(d, lf, "@duck_px  ·  t.me/duck_px", W - pad - BENTO_S(24), cy - TTF_FontHeight(lf) / 2, BENTO_LINK, 2);
++	const char* links[] = {"@duck_px  ·  t.me/duck_px", "@duck_px"};
++	for (int i = 0; i < 2; i++) {
++		int lw = Bento_text(NULL, lf, links[i], 0, 0, BENTO_LINK, 0);
++		if (used + BENTO_S(8) <= right - lw) {
++			Bento_text(d, lf, links[i], right, cy - TTF_FontHeight(lf) / 2, BENTO_LINK, 2);
++			break;
++		}
++	}
 +}
 +
 +// a bar tile: label on the left, percent on the right, a bar below
@@ -178980,10 +179007,10 @@ index 0000000..5e60464
 +#endif
 diff --git a/workspace/all/reader/reader.c b/workspace/all/reader/reader.c
 new file mode 100644
-index 0000000..2dfa5f7
+index 0000000..2dfb8d4
 --- /dev/null
 +++ b/workspace/all/reader/reader.c
-@@ -0,0 +1,1814 @@
+@@ -0,0 +1,1851 @@
 +// Reader (NX Redux RU), styled after a PocketBook 640 e-reader.
 +//
 +// Library: a grid of book covers (taken from EPUB and FB2, drawn for books
@@ -179022,6 +179049,35 @@ index 0000000..2dfa5f7
 +
 +static SDL_Surface* screen;
 +static int W, H;
++// NX Redux RU: below the panel's lowest backlight the reader darkens the picture itself
++// (brightness steps 1-2); every flip goes through here.
++static int dim_alpha = 0;
++static void rd_flip(SDL_Surface* s) {
++	static SDL_Surface *veil = NULL, *keep = NULL;
++	if (dim_alpha > 0 && (!veil || veil->w != s->w || veil->h != s->h)) {
++		if (veil)
++			SDL_FreeSurface(veil);
++		if (keep)
++			SDL_FreeSurface(keep);
++		veil = SDL_CreateRGBSurfaceWithFormat(0, s->w, s->h, 32, SDL_PIXELFORMAT_ARGB8888);
++		keep = SDL_CreateRGBSurfaceWithFormat(0, s->w, s->h, s->format->BitsPerPixel, s->format->format);
++		if (veil)
++			SDL_FillRect(veil, NULL, SDL_MapRGBA(veil->format, 0, 0, 0, 255));
++	}
++	if (dim_alpha <= 0 || !veil || !keep) {
++		GFX_flip(s);
++		return;
++	}
++	// the screen keeps its own pixels (parts of it are redrawn, not all): darken a moment, flip, put back
++	SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_NONE);
++	SDL_BlitSurface(s, NULL, keep, NULL);
++	SDL_SetSurfaceBlendMode(veil, SDL_BLENDMODE_BLEND);
++	SDL_SetSurfaceAlphaMod(veil, (Uint8)dim_alpha);
++	SDL_BlitSurface(veil, NULL, s, NULL);
++	GFX_flip(s);
++	SDL_SetSurfaceBlendMode(keep, SDL_BLENDMODE_NONE);
++	SDL_BlitSurface(keep, NULL, s, NULL);
++}
 +static bool ru;
 +#define L(en, r) (ru ? (r) : (en))
 +#define S(px) ((px) * H / 768)
@@ -179681,7 +179737,7 @@ index 0000000..2dfa5f7
 +
 +static void present(SDL_Surface* s) {
 +	SDL_BlitSurface(s, NULL, screen, NULL);
-+	GFX_flip(screen);
++	rd_flip(screen);
 +}
 +static float ease(float t) { return 1 - (1 - t) * (1 - t) * (1 - t); }
 +
@@ -179696,10 +179752,10 @@ index 0000000..2dfa5f7
 +			since_refresh = 0;
 +			if (dir) {
 +				SDL_FillRect(screen, NULL, SDL_MapRGB(screen->format, 0x10, 0x10, 0x10));
-+				GFX_flip(screen);
++				rd_flip(screen);
 +				SDL_Delay(90);
 +				SDL_FillRect(screen, NULL, SDL_MapRGB(screen->format, 0xF4, 0xF4, 0xF4));
-+				GFX_flip(screen);
++				rd_flip(screen);
 +				SDL_Delay(50);
 +			}
 +			if (ghost)
@@ -179746,13 +179802,13 @@ index 0000000..2dfa5f7
 +			SDL_Rect a = {dir > 0 ? -off : off, 0, 0, 0}, b = {dir > 0 ? W - off : off - W, 0, 0, 0};
 +			SDL_BlitSurface(from, NULL, screen, &a);
 +			SDL_BlitSurface(to, NULL, screen, &b);
-+			GFX_flip(screen);
++			rd_flip(screen);
 +		}
 +		return;
 +	}
 +	// cfg.turn == 2: e-ink style flash without the rest of the e-ink look
 +	SDL_FillRect(screen, NULL, SDL_MapRGB(screen->format, 0x10, 0x10, 0x10));
-+	GFX_flip(screen);
++	rd_flip(screen);
 +	SDL_Delay(70);
 +	present(to);
 +}
@@ -179800,26 +179856,34 @@ index 0000000..2dfa5f7
 +// ------------------------------------------------------------------ brightness (NX Redux RU)
 +// The reader keeps its own backlight level: set while the reader is open (and again
 +// after sleep), the system level comes back on exit. The system setting is not changed.
-+// The reader's scale has 12 steps: two below the system's lowest lit step (for reading in the dark),
-+// then the system's steps 1-10. Step n >= 3 is the system's n - 2.
++// The reader's own scale, 12 even steps (even to the eye: each about 1.8x the last): 12 is the panel's
++// brightest, 3 its dimmest backlight, and 2 and 1 go darker still by darkening the picture itself.
 +#define BRIGHT_MAX 12
 +static int bright_raw(int lvl) {
-+	if (lvl <= 1)
-+		return scaleBrightness(0) > 0 ? scaleBrightness(0) : 1;
-+	if (lvl == 2)
-+		return (scaleBrightness(0) + scaleBrightness(1) + 1) / 2;
-+	return scaleBrightness(lvl - 2);
++	static const int raw[BRIGHT_MAX + 1] = {0, 1, 1, 1, 2, 3, 6, 12, 22, 40, 75, 138, 255};
++	return raw[CLAMP(lvl, 1, BRIGHT_MAX)];
 +}
-+static int sys_level(void) { // the system brightness on the reader's scale
-+	return GetBrightness() + 2;
++static int bright_dim(int lvl) { // alpha of the black veil
++	return lvl <= 1 ? 140 : lvl == 2 ? 80 : 0;
++}
++static int sys_level(void) { // the system brightness on the reader's scale (nearest step)
++	int want = scaleBrightness(GetBrightness()), best = 3;
++	for (int l = 3; l <= BRIGHT_MAX; l++)
++		if (abs(bright_raw(l) - want) < abs(bright_raw(best) - want))
++			best = l;
++	return best;
 +}
 +static void apply_brightness(void) {
-+	if (cfg.bright > 0)
++	if (cfg.bright > 0) {
 +		SetRawBrightness(bright_raw(cfg.bright));
-+	else
++		dim_alpha = bright_dim(cfg.bright);
++	} else {
 +		SetRawBrightness(scaleBrightness(GetBrightness()));
++		dim_alpha = 0;
++	}
 +}
 +static void restore_brightness(void) {
++	dim_alpha = 0;
 +	SetRawBrightness(scaleBrightness(GetBrightness()));
 +}
 +static void bright_text(char* out, int sz) {
@@ -179908,7 +179972,7 @@ index 0000000..2dfa5f7
 +		keys_row(pad, y, ih, "menu", L("tap: settings; hold: system panel", "нажать — настройки, держать — панель системы"), ink), y += rh;
 +		draw_hints(screen, L("dpad_leftright:brightness|x:as in system|b:back", "dpad_leftright:яркость|x:как в системе|b:назад"), W / 2,
 +				   H - S(40), 1, false, grey);
-+		GFX_flip(screen);
++		rd_flip(screen);
 +	}
 +}
 +
@@ -180026,7 +180090,7 @@ index 0000000..2dfa5f7
 +	}
 +	draw_hints(screen, L("dpad_updown:choose|dpad_leftright:change|a:open|b:close", "dpad_updown:выбрать|dpad_leftright:изменить|a:открыть|b:закрыть"),
 +			   W / 2, H - S(38), 1, false, grey);
-+	GFX_flip(screen);
++	rd_flip(screen);
 +}
 +
 +// Chapters: every heading paragraph. Returns the line to jump to, or -1.
@@ -180090,7 +180154,7 @@ index 0000000..2dfa5f7
 +				draw_text(screen, rf, t, pad, ty, W - pad * 2 - pw - S(20), on ? white : ink, 0);
 +			}
 +			draw_hints(screen, L("dpad_updown:choose|a:go|b:back", "dpad_updown:выбрать|a:перейти|b:назад"), W / 2, H - S(40), 1, false, grey);
-+			GFX_flip(screen);
++			rd_flip(screen);
 +			dirty = false;
 +		} else
 +			GFX_sync();
@@ -180108,7 +180172,7 @@ index 0000000..2dfa5f7
 +	int bw = W / 2, bx = W / 4, by = H / 2;
 +	SDL_FillRect(screen, &(SDL_Rect){bx, by, bw, S(10)}, SDL_MapRGB(screen->format, 0xD0, 0xCF, 0xCA));
 +	SDL_FillRect(screen, &(SDL_Rect){bx, by, bw * pct / 100, S(10)}, SDL_MapRGB(screen->format, 0x22, 0x22, 0x22));
-+	GFX_flip(screen);
++	rd_flip(screen);
 +}
 +
 +static bool relayout(Doc* d) {
@@ -180130,7 +180194,7 @@ index 0000000..2dfa5f7
 +		SDL_FillRect(screen, NULL, SDL_MapRGB(screen->format, 0xF7, 0xF6, 0xF2));
 +		draw_text(screen, ui_font(S(26)), L("Could not open this book", "Не удалось открыть книгу"), W / 2, H / 2, 0,
 +				  (SDL_Color){0x1A, 0x1A, 0x1A, 255}, 1);
-+		GFX_flip(screen);
++		rd_flip(screen);
 +		SDL_Delay(1800);
 +		return;
 +	}
@@ -180361,7 +180425,7 @@ index 0000000..2dfa5f7
 +					draw_text(screen, hf, L("Hold UP/DOWN to scroll · START settings", "Держите ВВЕРХ/ВНИЗ · START — настройки"),
 +							  W / 2, S(16), 0, col(scheme_c(2)), 1);
 +				}
-+				GFX_flip(screen);
++				rd_flip(screen);
 +				first_frame = false;
 +				page = pg;
 +			} else
@@ -180516,7 +180580,7 @@ index 0000000..2dfa5f7
 +		int bw = W / 2, bx = W / 4, by = H / 2 + S(20);
 +		SDL_FillRect(screen, &(SDL_Rect){bx, by, bw, S(10)}, SDL_MapRGB(screen->format, 0xD0, 0xCF, 0xCA));
 +		SDL_FillRect(screen, &(SDL_Rect){bx, by, bw * done / todo, S(10)}, SDL_MapRGB(screen->format, 0x22, 0x22, 0x22));
-+		GFX_flip(screen);
++		rd_flip(screen);
 +
 +		RdMeta m2;
 +		RdBook_meta(b->path, &m2);
@@ -180643,7 +180707,7 @@ index 0000000..2dfa5f7
 +					   "Положите файлы FB2, EPUB или TXT в папку Books — удобно через «Передачу файлов» в Приложениях."),
 +					 W / 8, H / 3 + S(60), W * 3 / 4, 4, grey, true);
 +		draw_text(screen, ui_font(S(17)), L("B exit", "B — выход"), W / 2, H - S(34), 0, grey, 1);
-+		GFX_flip(screen);
++		rd_flip(screen);
 +		return;
 +	}
 +	int per = COLS * ROWS, pg = sel / per, pages = (nbooks + per - 1) / per;
@@ -180697,7 +180761,7 @@ index 0000000..2dfa5f7
 +	draw_text(screen, ff, pgs, W - pad, H - S(36), 0, grey, 2);
 +	draw_hints(screen, L("a:read|l1,r1:sort|start:controls and brightness|b:exit", "a:читать|l1,r1:сортировка|start:управление и яркость|b:выход"),
 +			   pad, H - S(40), 0, false, grey);
-+	GFX_flip(screen);
++	rd_flip(screen);
 +}
 +
 +int main(int argc, char* argv[]) {

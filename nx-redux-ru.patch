@@ -1,8 +1,8 @@
 diff --git a/Makefile b/Makefile
-index bc29e47..15bc374 100644
+index bc29e47..44cf6f3 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -178,6 +178,15 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050))
+@@ -178,6 +178,17 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050))
  	cp ./workspace/all/extras/build/$(PLATFORM)/extras.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Xtras.pak/
  	cp ./workspace/all/cheatdb/build/$(PLATFORM)/cheatdb.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Xtras.pak/catalog/cheatdb/pak/
  
@@ -13,12 +13,14 @@ index bc29e47..15bc374 100644
 +	cp ./workspace/all/themes/build/$(PLATFORM)/themes.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Themes.pak/
 +	cp ./workspace/all/reader/build/$(PLATFORM)/reader.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Reader.pak/
 +	cp ./workspace/all/applinks/build/$(PLATFORM)/applinks.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/App\ Shortcuts.pak/
++	# Duck Shop (NX Redux RU): the screen; its Rust core `lavka` is built by the RU workflow
++	cp ./workspace/all/lavka/build/$(PLATFORM)/lavka_ui.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Duck\ Shop.pak/
 +	cp ./workspace/all/handbook/build/$(PLATFORM)/handbook.elf ./build/SYSTEM/$(PLATFORM)/paks/Tools/Handbook.pak/
 +
  	# Netplay pre-launch wizard (run bare off PATH by netplay-prelaunch.sh and the
  	# DC/N64 netplay helpers);
  	# gated here, not with the other SYSTEM bin copies, because it is only built
-@@ -207,6 +216,8 @@ ifeq ($(PLATFORM), tg5040)
+@@ -207,6 +218,8 @@ ifeq ($(PLATFORM), tg5040)
  	cp -L ./workspace/all/minarch/build/$(PLATFORM)/liblz4.so.1 ./build/SYSTEM/$(PLATFORM)/lib/
  endif
  endif
@@ -27,7 +29,7 @@ index bc29e47..15bc374 100644
  
  cores: # TODO: can't assume every platform will have the same stock cores (platform should be responsible for copy too)
  	# stock cores
-@@ -277,6 +288,11 @@ cores: # TODO: can't assume every platform will have the same stock cores (platf
+@@ -277,6 +290,11 @@ cores: # TODO: can't assume every platform will have the same stock cores (platf
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/race.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/NGPC.pak/LICENSE-race.txt
  	cp ./workspace/$(PLATFORM)/cores/output/fbneo_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/FBN.pak
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/fbneo.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/FBN.pak/LICENSE-fbneo.txt
@@ -39,7 +41,7 @@ index bc29e47..15bc374 100644
  	cp ./workspace/$(PLATFORM)/cores/output/mednafen_supafaust_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/SUPA.pak
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/mednafen_supafaust.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/SUPA.pak/LICENSE-mednafen_supafaust.txt
  	cp ./workspace/$(PLATFORM)/cores/output/mednafen_vb_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/VB.pak
-@@ -546,8 +562,8 @@ package: tidy
+@@ -546,8 +564,8 @@ package: tidy
  		\
  		echo "  creating release zip"; \
  		cd ./build/BASE && zip -r ../../releases/$(RELEASE_NAME)-$$dev.zip \
@@ -546,10 +548,10 @@ index 0000000..21a0253
 +Working Russian channels added: %d	Добавлено рабочих русских каналов: {1}
 diff --git a/scripts/i18n/ru.tsv b/scripts/i18n/ru.tsv
 new file mode 100644
-index 0000000..55b78ca
+index 0000000..9241df0
 --- /dev/null
 +++ b/scripts/i18n/ru.tsv
-@@ -0,0 +1,1528 @@
+@@ -0,0 +1,1529 @@
 +# NX Redux — Russian UI phrases. Format: English<TAB>Russian. \n = new line. Lines starting with # are comments.
 +# ===== Common words / values =====
 +On	Вкл
@@ -2078,6 +2080,7 @@ index 0000000..55b78ca
 +App Shortcuts	Ярлыки
 +Firmware apps	Приложения прошивки
 +Which apps the firmware keeps: switch off what you do not use to free space	Какие приложения оставить: выключите ненужные, чтобы освободить место
++Duck Shop	Утиная лавка
 diff --git a/skeleton/BASE/Audiobooks/.keep b/skeleton/BASE/Audiobooks/.keep
 new file mode 100644
 index 0000000..e69de29
@@ -9441,10 +9444,10 @@ HcmV?d00001
 
 diff --git a/skeleton/SYSTEM/res/components.tsv b/skeleton/SYSTEM/res/components.tsv
 new file mode 100644
-index 0000000..aac6ad4
+index 0000000..5fabb92
 --- /dev/null
 +++ b/skeleton/SYSTEM/res/components.tsv
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +# NX Redux RU: the firmware's apps for the update picker (Settings → Updater / Firmware apps).
 +# id	required(1/0)	name ru	name en	what it is (ru)	what it is (en)	pak folders in .system/paks/Tools (comma)	shortcuts in Ярлыки (comma)
 +music	0	Музыка	Music	Библиотека, Аудиокниги, Винил, Чиптюн, Онлайн-радио, Подкасты	Library, audiobooks, vinyl, chiptune, online radio, podcasts	Music Player.pak	Аудиокниги,Онлайн-радио,Винил
@@ -9464,6 +9467,7 @@ index 0000000..aac6ad4
 +handbook	1	Справочник	Handbook	Нужен всегда: помощь и «О прошивке»	Always needed: help and About	Handbook.pak	
 +files	1	Файлы	Files	Нужны всегда: работа с файлами	Always needed: files	Files.pak	
 +emusettings	1	Эмуляторы	Emulator Settings	Нужны всегда	Always needed	Emulator Settings.pak	
++duckshop	1	Утиная лавка	Duck Shop	Нужна всегда: магазин приложений	Always needed: the apps shop	Duck Shop.pak	
 diff --git a/skeleton/SYSTEM/res/font-logo.ttf b/skeleton/SYSTEM/res/font-logo.ttf
 new file mode 100644
 index 0000000000000000000000000000000000000000..17679ef540b278d44a4c50d74670218e6254e169
@@ -13936,6 +13940,98 @@ zQkf(M>hW#VUclF8{NwUd=k<H{6XsQK_RolUHY9y67bP3Et?XEOa}#1>!0s7pF~q+i
 z)Nbkc))o{k6gEM)gV>l#)nVVz79A|O9K~~OB)W^u;z1M89|@&B*b?zPz-S_R$B(fj
 zd3v(YHLjqpy{u6$P*Z=s8D-I!ZEZ}CnlC8cBNEISf5wwQL&E2uj<d(Q90{6L`k(vb
 l?`h{ZzY>m9LjE_fcPCr%yqDm$;{pHxSdwgsHKv|%{{iD=HC6xs
+
+literal 0
+HcmV?d00001
+
+diff --git a/skeleton/SYSTEM/res/menu/menu_icon_shop.png b/skeleton/SYSTEM/res/menu/menu_icon_shop.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..62f55522932901aed9d866d37338d2ebfdca78fa
+GIT binary patch
+literal 4295
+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
+E1FtFw*Z=?k
 
 literal 0
 HcmV?d00001
@@ -155066,10 +155162,10 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-index 833c477..912aa9b 100755
+index 833c477..d7db45b 100755
 --- a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-@@ -41,6 +41,50 @@ mkdir -p "$CHEATS_PATH"
+@@ -41,6 +41,67 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
@@ -155117,10 +155213,27 @@ index 833c477..912aa9b 100755
 +	done
 +fi
 +
++# NX Redux RU: the Duck Shop's quiet check, once a day: a minute after start (Wi-Fi has had time
++# to come up) the core refreshes the signed catalog and counts the updates; the Apps tab shows
++# the count next to the shop. No connection: nothing happens.
++NX_SHOP="$SYSTEM_PATH/paks/Tools/Duck Shop.pak/lavka"
++NX_SHOP_DAY="$SHARED_USERDATA_PATH/lavka/checked-day"
++if [ -x "$NX_SHOP" ] && [ "$(cat "$NX_SHOP_DAY" 2>/dev/null)" != "$(date +%Y%m%d)" ]; then
++	(
++		sleep 60
++		NX_SHOP_SRC="https://github.com/duck-px/nx-apps/releases/latest/download"
++		[ -f "$SHARED_USERDATA_PATH/lavka/source.txt" ] && NX_SHOP_SRC=$(head -n1 "$SHARED_USERDATA_PATH/lavka/source.txt")
++		mkdir -p "$SHARED_USERDATA_PATH/lavka"
++		if nice -n 19 "$NX_SHOP" check "$NX_SHOP_SRC" "$SHARED_USERDATA_PATH/lavka" "$SDCARD_PATH/Tools/$PLATFORM" "$SYSTEM_PATH/paks/Tools" > /dev/null 2>&1; then
++			date +%Y%m%d > "$NX_SHOP_DAY"
++		fi
++	) &
++fi
++
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Brick" ]; then
  	export DEVICE="brick"
-@@ -98,6 +142,52 @@ syslogd -S
+@@ -98,6 +159,52 @@ syslogd -S
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -155173,7 +155286,7 @@ index 833c477..912aa9b 100755
  
  # leds_off
  echo 0 > /sys/class/led_anim/max_scale
-@@ -320,6 +410,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -320,6 +427,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -155226,6 +155339,18 @@ index 0000000..b798d4c
 +cd "$(dirname "$0")/../Themes.pak"
 +export SDL_NOMOUSE=1
 +./themes.elf clock > "$LOGS_PATH/clock.txt" 2>&1
+diff --git a/skeleton/SYSTEM/tg5040/paks/Tools/Duck Shop.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/Tools/Duck Shop.pak/launch.sh
+new file mode 100755
+index 0000000..9018201
+--- /dev/null
++++ b/skeleton/SYSTEM/tg5040/paks/Tools/Duck Shop.pak/launch.sh	
+@@ -0,0 +1,6 @@
++#!/bin/sh
++# Duck Shop (NX Redux RU): the apps shop. The screen is lavka_ui.elf, the core (catalog,
++# signature, install, roll back) is the Rust program `lavka` next to it.
++cd "$(dirname "$0")"
++mkdir -p "/mnt/SDCARD/Утиная лавка/Входящие"
++./lavka_ui.elf > "$LOGS_PATH/lavka.txt" 2>&1
 diff --git a/skeleton/SYSTEM/tg5040/paks/Tools/File Transfer.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/Tools/File Transfer.pak/launch.sh
 new file mode 100755
 index 0000000..0331fac
@@ -159811,10 +159936,10 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-index 29b3b21..fe2558c 100755
+index 29b3b21..94a5f2a 100755
 --- a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-@@ -36,6 +36,50 @@ mkdir -p "$CHEATS_PATH"
+@@ -36,6 +36,67 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
@@ -159862,10 +159987,27 @@ index 29b3b21..fe2558c 100755
 +	done
 +fi
 +
++# NX Redux RU: the Duck Shop's quiet check, once a day: a minute after start (Wi-Fi has had time
++# to come up) the core refreshes the signed catalog and counts the updates; the Apps tab shows
++# the count next to the shop. No connection: nothing happens.
++NX_SHOP="$SYSTEM_PATH/paks/Tools/Duck Shop.pak/lavka"
++NX_SHOP_DAY="$SHARED_USERDATA_PATH/lavka/checked-day"
++if [ -x "$NX_SHOP" ] && [ "$(cat "$NX_SHOP_DAY" 2>/dev/null)" != "$(date +%Y%m%d)" ]; then
++	(
++		sleep 60
++		NX_SHOP_SRC="https://github.com/duck-px/nx-apps/releases/latest/download"
++		[ -f "$SHARED_USERDATA_PATH/lavka/source.txt" ] && NX_SHOP_SRC=$(head -n1 "$SHARED_USERDATA_PATH/lavka/source.txt")
++		mkdir -p "$SHARED_USERDATA_PATH/lavka"
++		if nice -n 19 "$NX_SHOP" check "$NX_SHOP_SRC" "$SHARED_USERDATA_PATH/lavka" "$SDCARD_PATH/Tools/$PLATFORM" "$SYSTEM_PATH/paks/Tools" > /dev/null 2>&1; then
++			date +%Y%m%d > "$NX_SHOP_DAY"
++		fi
++	) &
++fi
++
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Smart Pro S" ]; then
  	export DEVICE="smartpros"
-@@ -59,6 +103,52 @@ echo 0 > /sys/class/motor/level
+@@ -59,6 +120,52 @@ echo 0 > /sys/class/motor/level
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -159918,7 +160060,7 @@ index 29b3b21..fe2558c 100755
  
  echo before leds `cat /proc/uptime` >> /tmp/nextui_boottime
  
-@@ -323,6 +413,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -323,6 +430,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -159971,6 +160113,18 @@ index 0000000..b798d4c
 +cd "$(dirname "$0")/../Themes.pak"
 +export SDL_NOMOUSE=1
 +./themes.elf clock > "$LOGS_PATH/clock.txt" 2>&1
+diff --git a/skeleton/SYSTEM/tg5050/paks/Tools/Duck Shop.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/Tools/Duck Shop.pak/launch.sh
+new file mode 100755
+index 0000000..9018201
+--- /dev/null
++++ b/skeleton/SYSTEM/tg5050/paks/Tools/Duck Shop.pak/launch.sh	
+@@ -0,0 +1,6 @@
++#!/bin/sh
++# Duck Shop (NX Redux RU): the apps shop. The screen is lavka_ui.elf, the core (catalog,
++# signature, install, roll back) is the Rust program `lavka` next to it.
++cd "$(dirname "$0")"
++mkdir -p "/mnt/SDCARD/Утиная лавка/Входящие"
++./lavka_ui.elf > "$LOGS_PATH/lavka.txt" 2>&1
 diff --git a/skeleton/SYSTEM/tg5050/paks/Tools/File Transfer.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/Tools/File Transfer.pak/launch.sh
 new file mode 100755
 index 0000000..0331fac
@@ -163124,10 +163278,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/workspace/Makefile b/workspace/Makefile
-index a7d766c..6035393 100644
+index a7d766c..3250ece 100644
 --- a/workspace/Makefile
 +++ b/workspace/Makefile
-@@ -56,6 +56,12 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050))
+@@ -56,6 +56,13 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050))
  	cd ./all/emu-options/ && make
  	cd ./all/extras/ && make
  	cd ./all/cheatdb/ && make
@@ -163136,11 +163290,12 @@ index a7d766c..6035393 100644
 +	cd ./all/themes/ && make
 +	cd ./all/reader/ && make
 +	cd ./all/applinks/ && make
++	cd ./all/lavka/ && make
 +	cd ./all/handbook/ && make
  	cd ./all/osdctl/ && make
  	cd ./all/osdmusic/ && make
  	cd ./all/osdwait/ && make
-@@ -115,6 +121,12 @@ endif
+@@ -115,6 +122,13 @@ endif
  	cd ./all/emu-options/ && make clean
  	cd ./all/extras/ && make clean
  	cd ./all/cheatdb/ && make clean
@@ -163149,6 +163304,7 @@ index a7d766c..6035393 100644
 +	cd ./all/themes/ && make clean
 +	cd ./all/reader/ && make clean
 +	cd ./all/applinks/ && make clean
++	cd ./all/lavka/ && make clean
 +	cd ./all/handbook/ && make clean
  	cd ./all/osdctl/ && make clean
  	cd ./all/osdmusic/ && make clean
@@ -169037,10 +169193,10 @@ index 0000000..dd988e5
 +#endif
 diff --git a/workspace/all/common/i18n_ru.inc b/workspace/all/common/i18n_ru.inc
 new file mode 100644
-index 0000000..bfbba83
+index 0000000..68c8c35
 --- /dev/null
 +++ b/workspace/all/common/i18n_ru.inc
-@@ -0,0 +1,1666 @@
+@@ -0,0 +1,1667 @@
 +// Generated by scripts/i18n/gen-i18n.py — do not edit.
 +static const I18N_Pair ru_exact[] = {
 +	{" (pending sync)", " (ждёт отправки)"},
@@ -169396,6 +169552,7 @@ index 0000000..bfbba83
 +	{"Downloading...", "Загрузка..."},
 +	{"Downloads", "Загрузки"},
 +	{"DualShock Toggle Combo", "Сочетание переключения DualShock"},
++	{"Duck Shop", "Утиная лавка"},
 +	{"Duration", "Длительность"},
 +	{"Duration for progress updates (top-left). Off to disable.", "Сколько виден прогресс (слева вверху). «Выкл» — не показывать."},
 +	{"EDIT", "ИЗМЕНИТЬ"},
@@ -174209,10 +174366,10 @@ index 0000000..d4ab3f3
 +}
 diff --git a/workspace/all/handbook/hb_text.c b/workspace/all/handbook/hb_text.c
 new file mode 100644
-index 0000000..2db16b8
+index 0000000..2c46288
 --- /dev/null
 +++ b/workspace/all/handbook/hb_text.c
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,273 @@
 +// Texts of the Handbook (NX Redux RU). Markup, one line each:
 +//   "# Heading"   a heading inside the page
 +//   "- text"      a bullet
@@ -174361,6 +174518,12 @@ index 0000000..2db16b8
 +	"\n"
 +	"# Обновление\n"
 +	"Справочник → О прошивке → Версия и обновление, или Настройки → Об устройстве → Обновление. Приставка сама скачает новую версию и перезагрузится.\n"
++	"Перед установкой сохранения и настройки складываются в папку Бэкапы на карте (хранятся три последних). Вернуть — распаковать архив в корень карты с заменой.\n"
++	"\n"
++	"# Утиная лавка\n"
++	"Приложения → Утиная лавка — магазин приложений (нужен Wi-Fi). A — установить или обновить, X — удалить, Y — вернуть прошлую версию, L1/R1 — разделы, START — обновить каталог. Приложения ставятся в Tools на карте и переживают обновление прошивки.\n"
++	"Без Wi-Fi: положите архив приложения в папку «Утиная лавка/Входящие» и откройте раздел «Входящие».\n"
++	"Раз в день Лавка тихо проверяет обновления: их число появляется рядом с ней в Приложениях. Каталог подписан, каждый архив проверяется перед установкой.\n"
 +	"\n"
 +	"# Сохранения на другой приставке\n"
 +	"Приложения → Синхронизация переносит сохранения и игры между приставками по кабелю или Wi-Fi.\n"
@@ -174405,6 +174568,8 @@ index 0000000..2db16b8
 +	"- Приложения сеткой 3×3, по алфавиту.\n"
 +	"- Обложки для всех игр одной кнопкой, без аккаунта.\n"
 +	"- Этот Справочник.\n"
++	"- Утиная лавка — магазин приложений с подписанным каталогом, откатом версий и установкой из папки.\n"
++	"- Бэкап сохранений и настроек перед каждым обновлением.\n"
 +	"\n"
 +	"# Игры\n"
 +	"- Эмулятор Neo Geo CD.\n"
@@ -174832,6 +174997,2217 @@ index 0000000..e6466a6
 +        assert!(!valid_url("http://a b"));
 +    }
 +}
+diff --git a/workspace/all/lavka/.gitignore b/workspace/all/lavka/.gitignore
+new file mode 100644
+index 0000000..ea8c4bf
+--- /dev/null
++++ b/workspace/all/lavka/.gitignore
+@@ -0,0 +1 @@
++/target
+diff --git a/workspace/all/lavka/Cargo.lock b/workspace/all/lavka/Cargo.lock
+new file mode 100644
+index 0000000..2b3e926
+--- /dev/null
++++ b/workspace/all/lavka/Cargo.lock
+@@ -0,0 +1,7 @@
++# This file is automatically @generated by Cargo.
++# It is not intended for manual editing.
++version = 4
++
++[[package]]
++name = "lavka"
++version = "0.1.0"
+diff --git a/workspace/all/lavka/Cargo.toml b/workspace/all/lavka/Cargo.toml
+new file mode 100644
+index 0000000..410c5e4
+--- /dev/null
++++ b/workspace/all/lavka/Cargo.toml
+@@ -0,0 +1,16 @@
++[package]
++name = "lavka"
++version = "0.1.0"
++edition = "2021"
++description = "NX Redux RU: the Duck Shop (Утиная лавка) core: catalog, signature, install, update, rollback"
++license = "GPL-3.0-or-later"
++
++# Standard library only: SHA-2 and Ed25519 are written out here and tested against RFC 8032.
++[dependencies]
++
++[profile.release]
++opt-level = "s"
++lto = true
++codegen-units = 1
++panic = "abort"
++strip = true
+diff --git a/workspace/all/lavka/Makefile b/workspace/all/lavka/Makefile
+new file mode 100644
+index 0000000..265134f
+--- /dev/null
++++ b/workspace/all/lavka/Makefile
+@@ -0,0 +1,34 @@
++###########################################################
++ifeq (,$(PLATFORM))
++PLATFORM=$(UNION_PLATFORM)
++endif
++ifeq (,$(PLATFORM))
++	$(error please specify PLATFORM, eg. PLATFORM=trimui make)
++endif
++ifeq (,$(CROSS_COMPILE))
++	$(error missing CROSS_COMPILE for this toolchain)
++endif
++###########################################################
++include ../../$(PLATFORM)/platform/Makefile.env
++SDL?=SDL
++###########################################################
++TARGET = lavka_ui
++INCDIR = -I. -I../common/ -I../include -I../../$(PLATFORM)/platform/
++include ../common/ui/ui.mk
++SOURCE = lavka_ui.c \
++         ../common/utils.c ../common/api.c ../common/text_shape.c ../common/i18n.c ../common/audio_manager.c \
++         ../common/config.c ../common/scaler.c ../common/wifi.c \
++         $(UI_COMPONENT_SRCS) $(UI_DIR)/ui_list.c \
++         ../../$(PLATFORM)/platform/platform.c
++
++CC = $(CROSS_COMPILE)gcc
++CFLAGS  += $(OPT)
++CFLAGS  += $(INCDIR) -I../../$(PLATFORM)/libmsettings -DPLATFORM=\"$(PLATFORM)\" -std=gnu99
++LDFLAGS	 += -L../../$(PLATFORM)/libmsettings -lmsettings -lSDL2_image -lSDL2_ttf -lm -ldl -lz -lpthread
++PRODUCT= build/$(PLATFORM)/$(TARGET).elf
++
++all:
++	mkdir -p build/$(PLATFORM)
++	$(CC) $(SOURCE) -o $(PRODUCT) $(CFLAGS) $(LDFLAGS)
++clean:
++	rm -rf build/
+diff --git a/workspace/all/lavka/lavka_ui.c b/workspace/all/lavka/lavka_ui.c
+new file mode 100644
+index 0000000..008afa1
+--- /dev/null
++++ b/workspace/all/lavka/lavka_ui.c
+@@ -0,0 +1,784 @@
++// NX Redux RU: "Утиная лавка" (Duck Shop) — the apps shop, a Graphite screen over the Rust core `lavka`.
++//
++// Tabs (L1/R1): all apps · installed · updates · Inbox (archives put in "Утиная лавка/Входящие").
++// A installs or updates, X removes, Y rolls back to the version before the last update,
++// START refreshes the catalog. Everything the shop installs goes to the card's Tools folder,
++// so a firmware update leaves it alone. The catalog is signed (Ed25519) and every archive is
++// checked against it (SHA-256) by the core before anything is unpacked.
++#include <dirent.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#include <msettings.h>
++#include <SDL2/SDL_image.h>
++#include "defines.h"
++#include "api.h"
++#include "i18n.h"
++#include "ui/bento.h"
++
++#define STATE_DIR SHARED_USERDATA_PATH "/lavka"
++#define SHOP_DIR SDCARD_PATH "/Утиная лавка"
++#define INBOX_DIR SHOP_DIR "/Входящие"
++#define APPS_DIR TOOLS_PATH "/" PLATFORM
++#define SYS_TOOLS PAKS_PATH "/Tools"
++#define DEFAULT_SOURCE "https://github.com/duck-px/nx-apps/releases/latest/download"
++#define MAX_APPS 128
++
++static SDL_Surface* screen;
++static bool ru;
++#define L(en, r) (ru ? (r) : (en))
++static char source[512] = DEFAULT_SOURCE;
++
++typedef struct {
++	char id[64], name[128], version[32], status[16], have[32], image[512], min_fw[32];
++	char desc[1200], news[800];
++	long long zip_b, size_b, downloads;
++	bool has_old;
++} App;
++static App apps[MAX_APPS];
++static int napps;
++
++typedef struct {
++	char path[512], name[160];
++	bool known;
++} InFile;
++static InFile files[64];
++static int nfiles;
++
++// ------------------------------------------------------------------ helpers
++static void unescape(char* s) { // "\n" written by the core
++	char* w = s;
++	for (char* r = s; *r; r++) {
++		if (r[0] == '\\' && r[1] == 'n')
++			*w++ = '\n', r++;
++		else
++			*w++ = *r;
++	}
++	*w = 0;
++}
++
++static void fmt_size(long long b, char* out, size_t n) {
++	if (b >= 1024LL * 1024 * 1024)
++		snprintf(out, n, L("%.1f GB", "%.1f ГБ"), b / 1073741824.0);
++	else if (b >= 1024 * 1024)
++		snprintf(out, n, L("%.1f MB", "%.1f МБ"), b / 1048576.0);
++	else
++		snprintf(out, n, L("%lld KB", "%lld КБ"), (b + 1023) / 1024);
++}
++
++// cut a line to a width, with "…"
++static void fit(TTF_Font* f, const char* s, int w, char* out, size_t n) {
++	snprintf(out, n, "%s", s);
++	if (Bento_text(NULL, f, out, 0, 0, BENTO_TEXT, 0) <= w)
++		return;
++	size_t len = strlen(out);
++	while (len > 0) {
++		do
++			len--;
++		while (len > 0 && ((unsigned char)out[len] & 0xC0) == 0x80);
++		snprintf(out + len, n - len, "…");
++		if (Bento_text(NULL, f, out, 0, 0, BENTO_TEXT, 0) <= w)
++			return;
++	}
++}
++
++static void blit_fit(SDL_Surface* im, int x, int y, int w, int h) {
++	int iw = im->w, ih = im->h;
++	if (iw * h > ih * w)
++		ih = ih * w / iw, iw = w;
++	else
++		iw = iw * h / ih, ih = h;
++	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, iw, ih, 32, SDL_PIXELFORMAT_ARGB8888);
++	if (!s)
++		return;
++	SDL_SetSurfaceBlendMode(im, SDL_BLENDMODE_NONE);
++	SDL_BlitScaled(im, NULL, s, NULL);
++	SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
++	SDL_BlitSurface(s, NULL, screen, &(SDL_Rect){x + (w - iw) / 2, y + (h - ih) / 2, 0, 0});
++	SDL_FreeSurface(s);
++}
++
++static SDL_Surface* pic;
++static char pic_path[512];
++static SDL_Surface* picture(const char* path) {
++	if (!strcmp(path, pic_path))
++		return pic;
++	if (pic)
++		SDL_FreeSurface(pic), pic = NULL;
++	snprintf(pic_path, sizeof(pic_path), "%s", path);
++	if (path[0])
++		pic = IMG_Load(path);
++	return pic;
++}
++
++// ------------------------------------------------------------------ screens: confirm, message, busy
++static bool confirm(const char* question, const char* detail) {
++	bool dirty = true;
++	IndicatorType ind = INDICATOR_NONE;
++	PAD_reset();
++	while (1) {
++		GFX_startFrame();
++		PAD_poll();
++		PWR_update(&dirty, &ind, NULL, NULL);
++		if (PAD_justPressed(BTN_A))
++			return true;
++		if (PAD_justPressed(BTN_B))
++			return false;
++		if (!dirty) {
++			GFX_sync();
++			continue;
++		}
++		dirty = false;
++		int W = screen->w, pad = BENTO_S(24), y = Bento_top(), h = Bento_bottom(screen) - BENTO_S(16) - y;
++		Bento_header(screen, L("Duck Shop", "Утиная лавка"), NULL);
++		Bento_tile(screen, pad, y, W - pad * 2, h);
++		Bento_text(screen, Bento_font(30), question, W / 2, y + h / 2 - BENTO_S(60), BENTO_TEXT, 1);
++		if (detail)
++			Bento_wrap(screen, Bento_font(20), detail, pad + BENTO_S(60), y + h / 2 - BENTO_S(6), W - pad * 2 - BENTO_S(120),
++					   BENTO_SOFT);
++		Bento_footer(screen, L("a:yes|b:no", "a:да|b:нет"));
++		GFX_flip(screen);
++	}
++}
++
++static void toast(const char* text, SDL_Color c) {
++	Bento_header(screen, L("Duck Shop", "Утиная лавка"), NULL);
++	int W = screen->w, pad = BENTO_S(24), y = Bento_top(), h = Bento_bottom(screen) - BENTO_S(16) - y;
++	Bento_tile(screen, pad, y, W - pad * 2, h);
++	int th = Bento_wrap(NULL, Bento_font(28), text, 0, 0, W - pad * 2 - BENTO_S(120), c);
++	Bento_wrap(screen, Bento_font(28), text, pad + BENTO_S(60), y + (h - th) / 2, W - pad * 2 - BENTO_S(120), c);
++	GFX_flip(screen);
++	SDL_Delay(1600);
++	PAD_reset();
++}
++
++// what the core reported last
++static char last_err[256];
++static bool last_ok;
++static int last_count;
++
++static const char* status_text(const char* s) {
++	if (!strcmp(s, "download"))
++		return L("Downloading…", "Скачиваю…");
++	if (!strcmp(s, "verify"))
++		return L("Checking the signature and checksum…", "Проверяю подпись и контрольную сумму…");
++	if (!strcmp(s, "unpack"))
++		return L("Unpacking…", "Распаковываю…");
++	if (!strcmp(s, "backup"))
++		return L("Keeping the previous version…", "Сохраняю прошлую версию…");
++	if (!strcmp(s, "install"))
++		return L("Installing…", "Устанавливаю…");
++	if (!strcmp(s, "images"))
++		return L("Loading pictures…", "Загружаю картинки…");
++	return NULL;
++}
++
++static void parse_app(char* line); // "app\t…" lines
++static void parse_file(char* line);
++
++// Run the core with a busy screen. Lines: progress N, status S, app…, file…, ok [n], err TEXT.
++static bool run(char* const argv[], const char* what) {
++	last_err[0] = 0;
++	last_ok = false;
++	last_count = 0;
++	int fds[2];
++	if (pipe(fds) != 0)
++		return false;
++	pid_t pid = fork();
++	if (pid < 0)
++		return false;
++	if (pid == 0) {
++		dup2(fds[1], STDOUT_FILENO);
++		close(fds[0]);
++		close(fds[1]);
++		execv("./lavka", argv);
++		_exit(127);
++	}
++	close(fds[1]);
++	fcntl(fds[0], F_SETFL, fcntl(fds[0], F_GETFL) | O_NONBLOCK);
++	char line[4096], buf[4096], stat[96] = "";
++	size_t len = 0;
++	int pct = -1;
++	bool eof = false;
++	Uint32 last = 0;
++	while (!eof) {
++		PAD_poll();
++		ssize_t r;
++		while ((r = read(fds[0], buf, sizeof(buf))) > 0)
++			for (ssize_t k = 0; k < r; k++) {
++				if (buf[k] != '\n') {
++					if (len < sizeof(line) - 1)
++						line[len++] = buf[k];
++					continue;
++				}
++				line[len] = 0;
++				len = 0;
++				if (!strncmp(line, "progress\t", 9))
++					pct = atoi(line + 9);
++				else if (!strncmp(line, "status\t", 7)) {
++					const char* t = status_text(line + 7);
++					if (t)
++						snprintf(stat, sizeof(stat), "%s", t);
++					if (strcmp(line + 7, "download"))
++						pct = -1;
++				} else if (!strncmp(line, "app\t", 4))
++					parse_app(line);
++				else if (!strncmp(line, "file\t", 5))
++					parse_file(line);
++				else if (!strncmp(line, "ok", 2))
++					last_ok = true, last_count = line[2] == '\t' ? atoi(line + 3) : 0;
++				else if (!strncmp(line, "done", 4))
++					last_ok = true;
++				else if (!strncmp(line, "err\t", 4))
++					snprintf(last_err, sizeof(last_err), "%s", line + 4);
++			}
++		if (r == 0 || (r < 0 && errno != EAGAIN && errno != EINTR))
++			eof = true;
++		if (what && SDL_GetTicks() - last > 120) {
++			last = SDL_GetTicks();
++			int W = screen->w, pad = BENTO_S(24), y = Bento_top(), h = Bento_bottom(screen) - BENTO_S(16) - y;
++			Bento_header(screen, L("Duck Shop", "Утиная лавка"), what);
++			Bento_tile(screen, pad, y, W - pad * 2, h);
++			const char* msg = stat[0] ? stat : what;
++			Bento_text(screen, Bento_font(28), msg, W / 2, y + h / 2 - BENTO_S(60), BENTO_TEXT, 1);
++			if (pct >= 0) {
++				char p[16];
++				snprintf(p, sizeof(p), "%d%%", pct);
++				Bento_progress(screen, pad + BENTO_S(80), y + h / 2, W - pad * 2 - BENTO_S(160), BENTO_S(60), p, pct / 100.0f,
++							   BENTO_ACCENT);
++			} else {
++				static const char* dots[] = {"·", "· ·", "· · ·"};
++				Bento_text(screen, Bento_font(30), dots[(SDL_GetTicks() / 400) % 3], W / 2, y + h / 2, BENTO_SOFT, 1);
++			}
++			GFX_flip(screen);
++		} else
++			SDL_Delay(30);
++	}
++	close(fds[0]);
++	int st = 0;
++	waitpid(pid, &st, 0);
++	PAD_reset();
++	if (WIFEXITED(st) && WEXITSTATUS(st) == 127)
++		snprintf(last_err, sizeof(last_err), "%s", L("the shop's core is missing", "нет ядра Лавки (lavka)"));
++	return last_ok && !last_err[0];
++}
++
++static void err_text(char* out, size_t n) {
++	// the core speaks English; the usual cases in Russian
++	const char* e = last_err;
++	if (strstr(e, "signature"))
++		e = L("The catalog's signature does not match: it was not used.", "Подпись каталога не совпала — он не использован.");
++	else if (strstr(e, "download failed") || strstr(e, "no curl"))
++		e = L("No connection. Check Wi-Fi.", "Нет связи. Проверь Wi-Fi.");
++	else if (strstr(e, "checksum"))
++		e = L("The download is damaged: nothing was installed.", "Файл скачался с ошибкой — ничего не установлено.");
++	else if (strstr(e, "no catalog"))
++		e = L("No catalog yet: connect Wi-Fi and press START.", "Каталога ещё нет: подключи Wi-Fi и нажми START.");
++	else if (strstr(e, "exactly one"))
++		e = L("The archive must hold exactly one app (.pak folder).", "В архиве должно быть ровно одно приложение (папка .pak).");
++	else if (strstr(e, "no app"))
++		e = L("There is no app in the archive.", "В архиве нет приложения.");
++	else if (!e[0])
++		e = L("Something went wrong.", "Что-то пошло не так.");
++	snprintf(out, n, "%s", e);
++}
++
++// ------------------------------------------------------------------ the catalog
++static void field(char** p, char* out, size_t n) {
++	char* s = *p;
++	char* t = s ? strchr(s, '\t') : NULL;
++	if (t)
++		*t = 0, *p = t + 1;
++	else
++		*p = NULL;
++	snprintf(out, n, "%s", s ? s : "");
++}
++
++static void parse_app(char* line) {
++	if (napps >= MAX_APPS)
++		return;
++	App* a = &apps[napps];
++	memset(a, 0, sizeof(*a));
++	char* p = line + 4;
++	char name_ru[128], name_en[128], num[32], old[8], d_ru[1200], d_en[1200], n_ru[800], n_en[800];
++	field(&p, a->id, sizeof(a->id));
++	field(&p, name_ru, sizeof(name_ru));
++	field(&p, name_en, sizeof(name_en));
++	field(&p, a->version, sizeof(a->version));
++	field(&p, num, sizeof(num)), a->zip_b = atoll(num);
++	field(&p, num, sizeof(num)), a->size_b = atoll(num);
++	field(&p, num, sizeof(num)), a->downloads = atoll(num);
++	field(&p, a->status, sizeof(a->status));
++	field(&p, a->have, sizeof(a->have));
++	field(&p, old, sizeof(old)), a->has_old = old[0] == '1';
++	field(&p, a->image, sizeof(a->image));
++	field(&p, a->min_fw, sizeof(a->min_fw));
++	field(&p, d_ru, sizeof(d_ru));
++	field(&p, d_en, sizeof(d_en));
++	field(&p, n_ru, sizeof(n_ru));
++	field(&p, n_en, sizeof(n_en));
++	snprintf(a->name, sizeof(a->name), "%s", ru || !name_en[0] ? name_ru : name_en);
++	snprintf(a->desc, sizeof(a->desc), "%s", ru || !d_en[0] ? d_ru : d_en);
++	snprintf(a->news, sizeof(a->news), "%s", ru || !n_en[0] ? n_ru : n_en);
++	unescape(a->desc);
++	unescape(a->news);
++	napps++;
++}
++
++static void parse_file(char* line) {
++	if (nfiles >= 64)
++		return;
++	InFile* f = &files[nfiles];
++	char* p = line + 5;
++	char kind[16], n_ru[160], n_en[160];
++	field(&p, f->path, sizeof(f->path));
++	field(&p, kind, sizeof(kind));
++	field(&p, n_ru, sizeof(n_ru));
++	field(&p, n_en, sizeof(n_en));
++	f->known = !strcmp(kind, "known");
++	snprintf(f->name, sizeof(f->name), "%s", ru ? n_ru : n_en);
++	nfiles++;
++}
++
++static void load_list(void) {
++	napps = 0;
++	char* argv[] = {"lavka", "list", STATE_DIR, APPS_DIR, SYS_TOOLS, NULL};
++	run(argv, NULL);
++}
++static void load_inbox(void) {
++	nfiles = 0;
++	char* argv[] = {"lavka", "inbox", STATE_DIR, INBOX_DIR, NULL};
++	run(argv, NULL);
++}
++
++static bool refresh(bool loud) {
++	char* argv[] = {"lavka", "update", source, STATE_DIR, NULL};
++	bool ok = run(argv, L("Loading the catalog…", "Загружаю каталог…"));
++	if (!ok && loud) {
++		char e[256];
++		err_text(e, sizeof(e));
++		toast(e, BENTO_AMBER);
++	}
++	load_list();
++	return ok;
++}
++
++// ------------------------------------------------------------------ tabs and the list
++enum { TAB_ALL, TAB_MINE, TAB_UPD, TAB_INBOX, NTABS };
++static int view[MAX_APPS], nview;
++
++static bool is_mine(const App* a) { return !strcmp(a->status, "installed") || !strcmp(a->status, "update"); }
++
++static void make_view(int tab) {
++	nview = 0;
++	for (int i = 0; i < napps; i++) {
++		const App* a = &apps[i];
++		if (tab == TAB_ALL || (tab == TAB_MINE && is_mine(a)) || (tab == TAB_UPD && !strcmp(a->status, "update")))
++			view[nview++] = i;
++	}
++}
++
++static int count_updates(void) {
++	int n = 0;
++	for (int i = 0; i < napps; i++)
++		n += !strcmp(apps[i].status, "update");
++	return n;
++}
++
++static void status_label(const App* a, const char** text, SDL_Color* c) {
++	if (!strcmp(a->status, "installed"))
++		*text = L("installed", "установлено"), *c = BENTO_GREEN;
++	else if (!strcmp(a->status, "update"))
++		*text = L("update", "есть обновление"), *c = BENTO_AMBER;
++	else if (!strcmp(a->status, "builtin"))
++		*text = L("in the firmware", "в прошивке"), *c = BENTO_SOFT;
++	else if (!strcmp(a->status, "foreign"))
++		*text = L("installed by hand", "поставлено вручную"), *c = BENTO_SOFT;
++	else
++		*text = "", *c = BENTO_SOFT;
++}
++
++static void draw_tabs(int tab, int y) {
++	int W = screen->w, pad = BENTO_S(24), h = BENTO_S(52), gap = BENTO_S(10);
++	int nupd = count_updates();
++	char lbl[NTABS][64];
++	snprintf(lbl[0], 64, "%s", L("All", "Все"));
++	snprintf(lbl[1], 64, "%s", L("Installed", "Мои"));
++	if (nupd)
++		snprintf(lbl[2], 64, L("Updates · %d", "Обновления · %d"), nupd);
++	else
++		snprintf(lbl[2], 64, "%s", L("Updates", "Обновления"));
++	if (nfiles)
++		snprintf(lbl[3], 64, L("Inbox · %d", "Входящие · %d"), nfiles);
++	else
++		snprintf(lbl[3], 64, "%s", L("Inbox", "Входящие"));
++	int w = (W - pad * 2 - gap * (NTABS - 1)) / NTABS;
++	TTF_Font* f = Bento_font(22);
++	for (int i = 0; i < NTABS; i++) {
++		int x = pad + i * (w + gap);
++		Bento_rect(screen, x, y, w, h, h / 2, i == tab ? BENTO_TEXT : BENTO_TILE);
++		SDL_Color c = i == tab ? BENTO_INK : (i == TAB_UPD && nupd ? BENTO_AMBER : BENTO_SOFT);
++		Bento_text(screen, f, lbl[i], x + w / 2, y + (h - TTF_FontHeight(f)) / 2, c, 1);
++	}
++}
++
++static void draw_row(int x, int y, int w, int h, bool sel, const char* title, const char* sub, const char* tag, SDL_Color tc) {
++	Bento_rect(screen, x, y, w, h, BENTO_S(18), sel ? BENTO_TILE2 : BENTO_TILE);
++	if (sel)
++		Bento_rect(screen, x, y + BENTO_S(14), BENTO_S(6), h - BENTO_S(28), BENTO_S(3), BENTO_ACCENT);
++	TTF_Font* f = Bento_font(24);
++	TTF_Font* s = Bento_font(18);
++	char t[200];
++	fit(f, title, w - BENTO_S(40), t, sizeof(t));
++	Bento_text(screen, f, t, x + BENTO_S(22), y + BENTO_S(10), BENTO_TEXT, 0);
++	int sx = x + BENTO_S(22) + Bento_text(screen, s, sub, x + BENTO_S(22), y + h - BENTO_S(12) - TTF_FontHeight(s), BENTO_SOFT, 0);
++	if (tag && tag[0]) {
++		char tt[100];
++		snprintf(tt, sizeof(tt), "  ·  %s", tag);
++		Bento_text(screen, s, tt, sx, y + h - BENTO_S(12) - TTF_FontHeight(s), tc, 0);
++	}
++}
++
++static void draw_detail(const App* a, int x, int y, int w, int h) {
++	Bento_tile(screen, x, y, w, h);
++	int ix = x + BENTO_S(24), iw = w - BENTO_S(48), yy = y + BENTO_S(20);
++	SDL_Surface* im = picture(a->image);
++	if (im) {
++		int ph = BENTO_S(170);
++		blit_fit(im, ix, yy, iw, ph);
++		yy += ph + BENTO_S(14);
++	}
++	TTF_Font* tf = Bento_font(32);
++	char t[200];
++	fit(tf, a->name, iw, t, sizeof(t));
++	Bento_text(screen, tf, t, ix, yy, BENTO_TEXT, 0);
++	yy += TTF_FontLineSkip(tf) + BENTO_S(2);
++	// version · download size · on the card · downloads
++	char zs[32], ss[32], meta[200];
++	fmt_size(a->zip_b, zs, sizeof(zs));
++	fmt_size(a->size_b, ss, sizeof(ss));
++	snprintf(meta, sizeof(meta), L("v%s  ·  download %s  ·  on the card %s", "v%s  ·  скачать %s  ·  на карте %s"), a->version, zs,
++			 ss);
++	TTF_Font* mf = Bento_font(18);
++	Bento_text(screen, mf, meta, ix, yy, BENTO_SOFT, 0);
++	yy += TTF_FontLineSkip(mf);
++	const char* st;
++	SDL_Color sc;
++	status_label(a, &st, &sc);
++	char line[200];
++	if (a->downloads > 0)
++		snprintf(line, sizeof(line), L("Downloads: %lld", "Скачиваний: %lld"), a->downloads);
++	else
++		line[0] = 0;
++	int lw = Bento_text(screen, mf, line, ix, yy, BENTO_DIM, 0);
++	if (st[0]) {
++		char s2[160];
++		if (!strcmp(a->status, "update") && a->have[0])
++			snprintf(s2, sizeof(s2), L("%sinstalled v%s → v%s", "%sстоит v%s → v%s"), lw ? "  ·  " : "", a->have, a->version);
++		else
++			snprintf(s2, sizeof(s2), "%s%s", lw ? "  ·  " : "", st);
++		Bento_text(screen, mf, s2, ix + lw, yy, sc, 0);
++	}
++	yy += TTF_FontLineSkip(mf) + BENTO_S(12);
++	// the description, then "what's new" in a note at the bottom
++	int bottom = y + h - BENTO_S(18);
++	int news_h = 0;
++	TTF_Font* df = Bento_font(20);
++	if (a->news[0]) {
++		news_h = Bento_wrap(NULL, Bento_font(18), a->news, 0, 0, iw - BENTO_S(32), BENTO_TEXT) + BENTO_S(56);
++		int maxh = (bottom - yy) / 2;
++		if (news_h > maxh)
++			news_h = maxh;
++	}
++	int dh = bottom - yy - (news_h ? news_h + BENTO_S(12) : 0);
++	if (dh > 0 && a->desc[0]) {
++		SDL_Rect clip = {ix, yy, iw, dh};
++		SDL_SetClipRect(screen, &clip);
++		Bento_wrap(screen, df, a->desc, ix, yy, iw, (SDL_Color){220, 220, 228, 255});
++		SDL_SetClipRect(screen, NULL);
++	}
++	if (news_h) {
++		int ny = bottom - news_h;
++		SDL_Rect clip = {ix, ny, iw, news_h};
++		SDL_SetClipRect(screen, &clip);
++		Bento_rect(screen, ix, ny, iw, news_h, BENTO_S(16), BENTO_TILE2);
++		Bento_text(screen, Bento_font(16), L("WHAT'S NEW", "ЧТО НОВОГО"), ix + BENTO_S(16), ny + BENTO_S(10), BENTO_ACCENT, 0);
++		Bento_wrap(screen, Bento_font(18), a->news, ix + BENTO_S(16), ny + BENTO_S(36), iw - BENTO_S(32), BENTO_TEXT);
++		SDL_SetClipRect(screen, NULL);
++	}
++}
++
++// ------------------------------------------------------------------ actions
++static void do_install(App* a) {
++	bool upd = !strcmp(a->status, "update");
++	char zs[32], ss[32], q[200], d[400];
++	fmt_size(a->zip_b, zs, sizeof(zs));
++	fmt_size(a->size_b, ss, sizeof(ss));
++	snprintf(q, sizeof(q), upd ? L("Update «%s»?", "Обновить «%s»?") : L("Install «%s»?", "Установить «%s»?"), a->name);
++	snprintf(d, sizeof(d),
++			 upd ? L("Download %s. The current version is kept: Y rolls back to it.",
++					 "Скачать %s. Текущая версия сохранится — к ней можно вернуться кнопкой Y.")
++				 : L("Download %s, on the card it takes %s. Wi-Fi is needed.", "Скачать %s, на карте займёт %s. Нужен Wi-Fi."),
++			 zs, ss);
++	if (!confirm(q, d))
++		return;
++	char* argv[] = {"lavka", "install", source, STATE_DIR, APPS_DIR, a->id, NULL};
++	char title[200];
++	snprintf(title, sizeof(title), "%s", a->name);
++	bool ok = run(argv, title);
++	char msg[300];
++	if (ok)
++		snprintf(msg, sizeof(msg), L("«%s» is installed. It is in Apps.", "«%s» установлено. Оно в «Приложениях»."), a->name);
++	else
++		err_text(msg, sizeof(msg));
++	load_list();
++	toast(msg, ok ? BENTO_GREEN : BENTO_AMBER);
++}
++
++static void do_remove(App* a) {
++	char q[200];
++	snprintf(q, sizeof(q), L("Remove «%s»?", "Удалить «%s»?"), a->name);
++	if (!confirm(q, L("The app, its shortcut and the kept previous version go. Its settings and files in other folders stay.",
++					  "Удалятся приложение, его ярлык и сохранённая прошлая версия. Настройки и файлы в других папках останутся.")))
++		return;
++	char* argv[] = {"lavka", "remove", STATE_DIR, APPS_DIR, a->id, NULL};
++	bool ok = run(argv, L("Removing…", "Удаляю…"));
++	char msg[300];
++	if (ok)
++		snprintf(msg, sizeof(msg), L("«%s» is removed.", "«%s» удалено."), a->name);
++	else
++		err_text(msg, sizeof(msg));
++	load_list();
++	toast(msg, ok ? BENTO_GREEN : BENTO_AMBER);
++}
++
++static void do_rollback(App* a) {
++	char q[200];
++	snprintf(q, sizeof(q), L("Roll «%s» back?", "Вернуть прошлую версию «%s»?"), a->name);
++	if (!confirm(q, L("The version before the last update comes back. Pressing Y again returns to the new one.",
++					  "Вернётся версия, что стояла до последнего обновления. Повторное нажатие Y вернёт новую.")))
++		return;
++	char* argv[] = {"lavka", "rollback", STATE_DIR, APPS_DIR, a->id, NULL};
++	bool ok = run(argv, L("Rolling back…", "Возвращаю…"));
++	char msg[300];
++	if (ok)
++		snprintf(msg, sizeof(msg), "%s", L("Done: the previous version is back.", "Готово: стоит прошлая версия."));
++	else
++		err_text(msg, sizeof(msg));
++	load_list();
++	toast(msg, ok ? BENTO_GREEN : BENTO_AMBER);
++}
++
++static void do_file(InFile* f) {
++	bool trust = false;
++	if (f->known) {
++		char q[240];
++		snprintf(q, sizeof(q), L("Install «%s» from the file?", "Установить «%s» из файла?"), f->name);
++		if (!confirm(q, L("The file matches the shop's catalog (checksum), so it is the real thing.",
++						  "Файл совпадает с каталогом Лавки (контрольная сумма) — это подлинник.")))
++			return;
++	} else {
++		if (!confirm(L("This file is not from the shop", "Этот файл не из Лавки"),
++					 L("It cannot be checked: install it only if you trust where it came from. The archive must hold one .pak folder.",
++					   "Его нельзя проверить — ставь, только если доверяешь источнику. В архиве должна быть одна папка .pak.")))
++			return;
++		trust = true;
++	}
++	char* argv[] = {"lavka", "file", STATE_DIR, APPS_DIR, f->path, trust ? "--trust" : NULL, NULL};
++	bool ok = run(argv, L("Installing from the file…", "Устанавливаю из файла…"));
++	char msg[300];
++	if (ok)
++		snprintf(msg, sizeof(msg), "%s", L("Installed. The file was removed from Inbox.", "Установлено. Файл убран из «Входящих»."));
++	else
++		err_text(msg, sizeof(msg));
++	load_list();
++	load_inbox();
++	toast(msg, ok ? BENTO_GREEN : BENTO_AMBER);
++}
++
++static void read_source(void) {
++	// another catalog (a mirror, a test build): one line in STATE_DIR/source.txt
++	FILE* f = fopen(STATE_DIR "/source.txt", "r");
++	if (!f)
++		return;
++	char l[512];
++	if (fgets(l, sizeof(l), f)) {
++		l[strcspn(l, "\r\n")] = 0;
++		if (!strncmp(l, "https://", 8))
++			snprintf(source, sizeof(source), "%s", l);
++	}
++	fclose(f);
++}
++
++static void write_badge(void) {
++	FILE* f = fopen(STATE_DIR "/updates.txt", "w");
++	if (f)
++		fprintf(f, "%d\n", count_updates()), fclose(f);
++}
++
++int main(int argc, char* argv[]) {
++	(void)argc;
++	(void)argv;
++	screen = GFX_init(MODE_MAIN);
++	PWR_pinToCores(CPU_CORE_PERFORMANCE);
++	InitSettings();
++	PAD_init();
++	PWR_init();
++	ru = I18N_enabled() != 0;
++	Bento_init(screen);
++	mkdir(STATE_DIR, 0755);
++	mkdir(SHOP_DIR, 0755);
++	mkdir(INBOX_DIR, 0755);
++	mkdir(TOOLS_PATH, 0755);
++	mkdir(APPS_DIR, 0755);
++	read_source();
++	load_inbox();
++	refresh(false);
++	if (!napps && !nfiles) {
++		char e[256];
++		err_text(e, sizeof(e));
++		toast(e, BENTO_AMBER);
++	}
++	write_badge();
++
++	int tab = nfiles && !napps ? TAB_INBOX : TAB_ALL, sel = 0, top = 0;
++	bool dirty = true;
++	IndicatorType ind = INDICATOR_NONE;
++	make_view(tab);
++	while (1) {
++		GFX_startFrame();
++		PAD_poll();
++		PWR_update(&dirty, &ind, NULL, NULL);
++		int n = tab == TAB_INBOX ? nfiles : nview;
++		if (PAD_justPressed(BTN_B))
++			break;
++		if (PAD_justPressed(BTN_L1) || PAD_justPressed(BTN_R1)) {
++			tab = (tab + (PAD_justPressed(BTN_R1) ? 1 : NTABS - 1)) % NTABS;
++			if (tab == TAB_INBOX)
++				load_inbox();
++			make_view(tab);
++			sel = top = 0;
++			dirty = true;
++		} else if (n && PAD_justRepeated(BTN_DOWN))
++			sel = (sel + 1) % n, dirty = true;
++		else if (n && PAD_justRepeated(BTN_UP))
++			sel = (sel + n - 1) % n, dirty = true;
++		else if (PAD_justPressed(BTN_START)) {
++			refresh(true);
++			write_badge();
++			make_view(tab);
++			dirty = true;
++		} else if (n && PAD_justPressed(BTN_A)) {
++			if (tab == TAB_INBOX)
++				do_file(&files[sel]);
++			else {
++				App* a = &apps[view[sel]];
++				if (!strcmp(a->status, "none") || !strcmp(a->status, "update") || !strcmp(a->status, "foreign"))
++					do_install(a);
++			}
++			write_badge();
++			make_view(tab);
++			dirty = true;
++		} else if (n && tab != TAB_INBOX && PAD_justPressed(BTN_X)) {
++			App* a = &apps[view[sel]];
++			if (is_mine(a))
++				do_remove(a);
++			write_badge();
++			make_view(tab);
++			dirty = true;
++		} else if (n && tab != TAB_INBOX && PAD_justPressed(BTN_Y)) {
++			App* a = &apps[view[sel]];
++			if (a->has_old && is_mine(a))
++				do_rollback(a);
++			write_badge();
++			make_view(tab);
++			dirty = true;
++		}
++		n = tab == TAB_INBOX ? nfiles : nview;
++		if (sel >= n)
++			sel = n ? n - 1 : 0;
++		if (!dirty) {
++			GFX_sync();
++			continue;
++		}
++		dirty = false;
++
++		int W = screen->w, pad = BENTO_S(24), g = BENTO_S(14);
++		char sub[120];
++		snprintf(sub, sizeof(sub), L("%d apps · signed catalog", "%d приложений · подписанный каталог"), napps);
++		Bento_header(screen, L("Duck Shop", "Утиная лавка"), sub);
++		int y = Bento_top();
++		draw_tabs(tab, y);
++		y += BENTO_S(52) + g;
++		int bottom = Bento_bottom(screen) - BENTO_S(8);
++		int lw = tab == TAB_INBOX ? W - pad * 2 : BENTO_S(400);
++		int rh = BENTO_S(74), rg = BENTO_S(8);
++		int rows = (bottom - y + rg) / (rh + rg);
++		if (rows < 1)
++			rows = 1;
++		if (sel < top)
++			top = sel;
++		if (sel >= top + rows)
++			top = sel - rows + 1;
++		char footer[240];
++		if (!n) {
++			const char* empty = tab == TAB_INBOX ? L("Put app archives (.zip) into the folder «Утиная лавка/Входящие» on the card.",
++													  "Положи архивы приложений (.zip) в папку «Утиная лавка/Входящие» на карте.")
++						  : tab == TAB_UPD	 ? L("Everything is up to date.", "Всё свежее — обновлений нет.")
++						  : tab == TAB_MINE ? L("Nothing installed from the shop yet.", "Из Лавки пока ничего не установлено.")
++											 : L("The catalog is empty: connect Wi-Fi and press START.",
++												 "Каталог пуст: подключи Wi-Fi и нажми START.");
++			Bento_tile(screen, pad, y, W - pad * 2, bottom - y);
++			int th = Bento_wrap(NULL, Bento_font(24), empty, 0, 0, W - pad * 2 - BENTO_S(120), BENTO_SOFT);
++			Bento_wrap(screen, Bento_font(24), empty, pad + BENTO_S(60), y + (bottom - y - th) / 2, W - pad * 2 - BENTO_S(120),
++					   BENTO_SOFT);
++			snprintf(footer, sizeof(footer), "%s", L("l1,r1:tabs|start:refresh|b:exit", "l1,r1:разделы|start:обновить|b:выход"));
++		} else if (tab == TAB_INBOX) {
++			for (int i = top; i < n && i < top + rows; i++) {
++				InFile* f = &files[i];
++				const char* base = strrchr(f->path, '/');
++				draw_row(pad, y + (i - top) * (rh + rg), lw, rh, i == sel, f->name, base ? base + 1 : f->path,
++						 f->known ? L("from the shop, verified", "из Лавки, проверен") : L("not from the shop", "не из Лавки"),
++						 f->known ? BENTO_GREEN : BENTO_AMBER);
++			}
++			snprintf(footer, sizeof(footer), "%s", L("a:install|l1,r1:tabs|b:exit", "a:установить|l1,r1:разделы|b:выход"));
++		} else {
++			for (int i = top; i < n && i < top + rows; i++) {
++				const App* a = &apps[view[i]];
++				char sz[32];
++				fmt_size(a->zip_b, sz, sizeof(sz));
++				const char* st;
++				SDL_Color sc;
++				status_label(a, &st, &sc);
++				draw_row(pad, y + (i - top) * (rh + rg), lw, rh, i == sel, a->name, sz, st, sc);
++			}
++			const App* a = &apps[view[sel]];
++			draw_detail(a, pad + lw + g, y, W - pad * 2 - lw - g, bottom - y);
++			footer[0] = 0;
++			if (!strcmp(a->status, "none") || !strcmp(a->status, "foreign"))
++				strcat(footer, L("a:install|", "a:установить|"));
++			else if (!strcmp(a->status, "update"))
++				strcat(footer, L("a:update|", "a:обновить|"));
++			if (is_mine(a))
++				strcat(footer, L("x:remove|", "x:удалить|"));
++			if (is_mine(a) && a->has_old)
++				strcat(footer, L("y:roll back|", "y:откатить|"));
++			strcat(footer, L("l1,r1:tabs|b:exit", "l1,r1:разделы|b:выход"));
++		}
++		Bento_footer(screen, footer);
++		GFX_flip(screen);
++	}
++	if (pic)
++		SDL_FreeSurface(pic);
++	QuitSettings();
++	PWR_quit();
++	PAD_quit();
++	GFX_quit();
++	return 0;
++}
+diff --git a/workspace/all/lavka/src/crypto.rs b/workspace/all/lavka/src/crypto.rs
+new file mode 100644
+index 0000000..9378e63
+--- /dev/null
++++ b/workspace/all/lavka/src/crypto.rs
+@@ -0,0 +1,573 @@
++//! SHA-256, SHA-512 and Ed25519 signature verification (RFC 6234, RFC 8032), standard library only.
++//! Verification does not handle secrets, so plain (variable-time) arithmetic is fine here.
++
++// ------------------------------------------------------------------ SHA-256
++const K256: [u32; 64] = [
++    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
++    0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
++    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
++    0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
++    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
++    0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
++    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
++];
++
++pub struct Sha256 {
++    h: [u32; 8],
++    buf: Vec<u8>,
++    len: u64,
++}
++
++impl Sha256 {
++    pub fn new() -> Self {
++        Sha256 {
++            h: [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19],
++            buf: Vec::with_capacity(64),
++            len: 0,
++        }
++    }
++    fn block(&mut self, b: &[u8]) {
++        let mut w = [0u32; 64];
++        for i in 0..16 {
++            w[i] = u32::from_be_bytes([b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3]]);
++        }
++        for i in 16..64 {
++            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
++            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
++            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
++        }
++        let mut v = self.h;
++        for i in 0..64 {
++            let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
++            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
++            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K256[i]).wrapping_add(w[i]);
++            let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
++            let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
++            let t2 = s0.wrapping_add(maj);
++            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
++        }
++        for i in 0..8 {
++            self.h[i] = self.h[i].wrapping_add(v[i]);
++        }
++    }
++    pub fn update(&mut self, mut data: &[u8]) {
++        self.len += data.len() as u64;
++        if !self.buf.is_empty() {
++            let need = 64 - self.buf.len();
++            let take = need.min(data.len());
++            self.buf.extend_from_slice(&data[..take]);
++            data = &data[take..];
++            if self.buf.len() == 64 {
++                let b = std::mem::take(&mut self.buf);
++                self.block(&b);
++                self.buf = b;
++                self.buf.clear();
++            }
++        }
++        while data.len() >= 64 {
++            self.block(&data[..64]);
++            data = &data[64..];
++        }
++        self.buf.extend_from_slice(data);
++    }
++    pub fn finish(mut self) -> [u8; 32] {
++        let bits = self.len.wrapping_mul(8);
++        let mut pad = vec![0x80u8];
++        while (self.buf.len() + pad.len()) % 64 != 56 {
++            pad.push(0);
++        }
++        pad.extend_from_slice(&bits.to_be_bytes());
++        let len = self.len;
++        self.update(&pad);
++        self.len = len;
++        let mut out = [0u8; 32];
++        for i in 0..8 {
++            out[4 * i..4 * i + 4].copy_from_slice(&self.h[i].to_be_bytes());
++        }
++        out
++    }
++}
++
++pub fn sha256(data: &[u8]) -> [u8; 32] {
++    let mut s = Sha256::new();
++    s.update(data);
++    s.finish()
++}
++
++// ------------------------------------------------------------------ SHA-512
++const K512: [u64; 80] = [
++    0x428a2f98d728ae22, 0x7137449123ef65cd, 0xb5c0fbcfec4d3b2f, 0xe9b5dba58189dbbc, 0x3956c25bf348b538, 0x59f111f1b605d019,
++    0x923f82a4af194f9b, 0xab1c5ed5da6d8118, 0xd807aa98a3030242, 0x12835b0145706fbe, 0x243185be4ee4b28c, 0x550c7dc3d5ffb4e2,
++    0x72be5d74f27b896f, 0x80deb1fe3b1696b1, 0x9bdc06a725c71235, 0xc19bf174cf692694, 0xe49b69c19ef14ad2, 0xefbe4786384f25e3,
++    0x0fc19dc68b8cd5b5, 0x240ca1cc77ac9c65, 0x2de92c6f592b0275, 0x4a7484aa6ea6e483, 0x5cb0a9dcbd41fbd4, 0x76f988da831153b5,
++    0x983e5152ee66dfab, 0xa831c66d2db43210, 0xb00327c898fb213f, 0xbf597fc7beef0ee4, 0xc6e00bf33da88fc2, 0xd5a79147930aa725,
++    0x06ca6351e003826f, 0x142929670a0e6e70, 0x27b70a8546d22ffc, 0x2e1b21385c26c926, 0x4d2c6dfc5ac42aed, 0x53380d139d95b3df,
++    0x650a73548baf63de, 0x766a0abb3c77b2a8, 0x81c2c92e47edaee6, 0x92722c851482353b, 0xa2bfe8a14cf10364, 0xa81a664bbc423001,
++    0xc24b8b70d0f89791, 0xc76c51a30654be30, 0xd192e819d6ef5218, 0xd69906245565a910, 0xf40e35855771202a, 0x106aa07032bbd1b8,
++    0x19a4c116b8d2d0c8, 0x1e376c085141ab53, 0x2748774cdf8eeb99, 0x34b0bcb5e19b48a8, 0x391c0cb3c5c95a63, 0x4ed8aa4ae3418acb,
++    0x5b9cca4f7763e373, 0x682e6ff3d6b2b8a3, 0x748f82ee5defb2fc, 0x78a5636f43172f60, 0x84c87814a1f0ab72, 0x8cc702081a6439ec,
++    0x90befffa23631e28, 0xa4506cebde82bde9, 0xbef9a3f7b2c67915, 0xc67178f2e372532b, 0xca273eceea26619c, 0xd186b8c721c0c207,
++    0xeada7dd6cde0eb1e, 0xf57d4f7fee6ed178, 0x06f067aa72176fba, 0x0a637dc5a2c898a6, 0x113f9804bef90dae, 0x1b710b35131c471b,
++    0x28db77f523047d84, 0x32caab7b40c72493, 0x3c9ebe0a15c9bebc, 0x431d67c49c100d4c, 0x4cc5d4becb3e42b6, 0x597f299cfc657e2a,
++    0x5fcb6fab3ad6faec, 0x6c44198c4a475817,
++];
++
++pub fn sha512(data: &[u8]) -> [u8; 64] {
++    let mut h: [u64; 8] = [
++        0x6a09e667f3bcc908, 0xbb67ae8584caa73b, 0x3c6ef372fe94f82b, 0xa54ff53a5f1d36f1, 0x510e527fade682d1, 0x9b05688c2b3e6c1f,
++        0x1f83d9abfb41bd6b, 0x5be0cd19137e2179,
++    ];
++    let mut msg = data.to_vec();
++    let bits = (data.len() as u128) * 8;
++    msg.push(0x80);
++    while msg.len() % 128 != 112 {
++        msg.push(0);
++    }
++    msg.extend_from_slice(&bits.to_be_bytes());
++    for b in msg.chunks(128) {
++        let mut w = [0u64; 80];
++        for i in 0..16 {
++            let mut x = [0u8; 8];
++            x.copy_from_slice(&b[8 * i..8 * i + 8]);
++            w[i] = u64::from_be_bytes(x);
++        }
++        for i in 16..80 {
++            let s0 = w[i - 15].rotate_right(1) ^ w[i - 15].rotate_right(8) ^ (w[i - 15] >> 7);
++            let s1 = w[i - 2].rotate_right(19) ^ w[i - 2].rotate_right(61) ^ (w[i - 2] >> 6);
++            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
++        }
++        let mut v = h;
++        for i in 0..80 {
++            let s1 = v[4].rotate_right(14) ^ v[4].rotate_right(18) ^ v[4].rotate_right(41);
++            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
++            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K512[i]).wrapping_add(w[i]);
++            let s0 = v[0].rotate_right(28) ^ v[0].rotate_right(34) ^ v[0].rotate_right(39);
++            let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
++            let t2 = s0.wrapping_add(maj);
++            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
++        }
++        for i in 0..8 {
++            h[i] = h[i].wrapping_add(v[i]);
++        }
++    }
++    let mut out = [0u8; 64];
++    for i in 0..8 {
++        out[8 * i..8 * i + 8].copy_from_slice(&h[i].to_be_bytes());
++    }
++    out
++}
++
++// ------------------------------------------------------------------ the field GF(2^255 - 19), 5 x 51-bit limbs
++#[derive(Clone, Copy, Debug)]
++struct Fe([u64; 5]);
++const MASK51: u64 = (1 << 51) - 1;
++
++impl Fe {
++    const ZERO: Fe = Fe([0; 5]);
++    const ONE: Fe = Fe([1, 0, 0, 0, 0]);
++
++    fn from_bytes(b: &[u8; 32]) -> Fe {
++        let load = |i: usize| -> u64 {
++            let mut x = [0u8; 8];
++            let n = (32 - i).min(8);
++            x[..n].copy_from_slice(&b[i..i + n]);
++            u64::from_le_bytes(x)
++        };
++        Fe([
++            load(0) & MASK51,
++            (load(6) >> 3) & MASK51,
++            (load(12) >> 6) & MASK51,
++            (load(19) >> 1) & MASK51,
++            (load(24) >> 12) & MASK51, // bit 255 (the sign) is dropped
++        ])
++    }
++
++    fn reduce(mut l: [u64; 5]) -> Fe {
++        let mut c;
++        for _ in 0..2 {
++            c = l[0] >> 51;
++            l[0] &= MASK51;
++            l[1] += c;
++            c = l[1] >> 51;
++            l[1] &= MASK51;
++            l[2] += c;
++            c = l[2] >> 51;
++            l[2] &= MASK51;
++            l[3] += c;
++            c = l[3] >> 51;
++            l[3] &= MASK51;
++            l[4] += c;
++            c = l[4] >> 51;
++            l[4] &= MASK51;
++            l[0] += c * 19;
++        }
++        Fe(l)
++    }
++
++    fn to_bytes(&self) -> [u8; 32] {
++        // fully reduce: subtract p if the value is >= p
++        let mut l = Fe::reduce(self.0).0;
++        let mut q = (l[0] + 19) >> 51;
++        q = (l[1] + q) >> 51;
++        q = (l[2] + q) >> 51;
++        q = (l[3] + q) >> 51;
++        q = (l[4] + q) >> 51;
++        l[0] += 19 * q;
++        let mut c = l[0] >> 51;
++        l[0] &= MASK51;
++        l[1] += c;
++        c = l[1] >> 51;
++        l[1] &= MASK51;
++        l[2] += c;
++        c = l[2] >> 51;
++        l[2] &= MASK51;
++        l[3] += c;
++        c = l[3] >> 51;
++        l[3] &= MASK51;
++        l[4] += c;
++        l[4] &= MASK51;
++        let mut out = [0u8; 32];
++        let mut acc: u128 = 0;
++        let mut bits = 0;
++        let mut o = 0;
++        for limb in l {
++            acc |= (limb as u128) << bits;
++            bits += 51;
++            while bits >= 8 && o < 32 {
++                out[o] = acc as u8;
++                acc >>= 8;
++                bits -= 8;
++                o += 1;
++            }
++        }
++        if o < 32 {
++            out[o] = acc as u8;
++        }
++        out
++    }
++
++    fn add(&self, o: &Fe) -> Fe {
++        let mut l = [0u64; 5];
++        for i in 0..5 {
++            l[i] = self.0[i] + o.0[i];
++        }
++        Fe::reduce(l)
++    }
++    fn sub(&self, o: &Fe) -> Fe {
++        // add 2p first so nothing goes below zero
++        const TWO_P: [u64; 5] = [0xFFFFFFFFFFFDA, 0xFFFFFFFFFFFFE, 0xFFFFFFFFFFFFE, 0xFFFFFFFFFFFFE, 0xFFFFFFFFFFFFE];
++        let mut l = [0u64; 5];
++        for i in 0..5 {
++            l[i] = self.0[i] + TWO_P[i] - o.0[i];
++        }
++        Fe::reduce(l)
++    }
++    fn neg(&self) -> Fe {
++        Fe::ZERO.sub(self)
++    }
++    fn mul(&self, o: &Fe) -> Fe {
++        let a = self.0.map(|x| x as u128);
++        let b = o.0.map(|x| x as u128);
++        let b19: [u128; 5] = [b[0] * 19, b[1] * 19, b[2] * 19, b[3] * 19, b[4] * 19];
++        let r0 = a[0] * b[0] + a[1] * b19[4] + a[2] * b19[3] + a[3] * b19[2] + a[4] * b19[1];
++        let r1 = a[0] * b[1] + a[1] * b[0] + a[2] * b19[4] + a[3] * b19[3] + a[4] * b19[2];
++        let r2 = a[0] * b[2] + a[1] * b[1] + a[2] * b[0] + a[3] * b19[4] + a[4] * b19[3];
++        let r3 = a[0] * b[3] + a[1] * b[2] + a[2] * b[1] + a[3] * b[0] + a[4] * b19[4];
++        let r4 = a[0] * b[4] + a[1] * b[3] + a[2] * b[2] + a[3] * b[1] + a[4] * b[0];
++        let m = MASK51 as u128;
++        let mut c;
++        let mut l = [0u64; 5];
++        c = r0 >> 51;
++        l[0] = (r0 & m) as u64;
++        let r1 = r1 + c;
++        c = r1 >> 51;
++        l[1] = (r1 & m) as u64;
++        let r2 = r2 + c;
++        c = r2 >> 51;
++        l[2] = (r2 & m) as u64;
++        let r3 = r3 + c;
++        c = r3 >> 51;
++        l[3] = (r3 & m) as u64;
++        let r4 = r4 + c;
++        c = r4 >> 51;
++        l[4] = (r4 & m) as u64;
++        l[0] += (c * 19) as u64;
++        Fe::reduce(l)
++    }
++    fn sq(&self) -> Fe {
++        self.mul(self)
++    }
++    fn pow(&self, e: &[u8; 32]) -> Fe {
++        // e little-endian
++        let mut r = Fe::ONE;
++        for i in (0..256).rev() {
++            r = r.sq();
++            if (e[i / 8] >> (i % 8)) & 1 == 1 {
++                r = r.mul(self);
++            }
++        }
++        r
++    }
++    fn invert(&self) -> Fe {
++        // p - 2
++        let mut e = [0xffu8; 32];
++        e[0] = 0xeb;
++        e[31] = 0x7f;
++        self.pow(&e)
++    }
++    fn is_zero(&self) -> bool {
++        self.to_bytes() == [0u8; 32]
++    }
++    fn is_negative(&self) -> bool {
++        self.to_bytes()[0] & 1 == 1
++    }
++    fn eq(&self, o: &Fe) -> bool {
++        self.to_bytes() == o.to_bytes()
++    }
++}
++
++fn fe_hex(s: &str) -> Fe {
++    // a constant written as little-endian bytes in hex
++    let mut b = [0u8; 32];
++    for i in 0..32 {
++        b[i] = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap();
++    }
++    Fe::from_bytes(&b)
++}
++
++// d = -121665/121666 and sqrt(-1), little-endian
++fn curve_d() -> Fe {
++    fe_hex("a3785913ca4deb75abd841414d0a700098e879777940c78c73fe6f2bee6c0352")
++}
++fn sqrt_m1() -> Fe {
++    fe_hex("b0a00e4a271beec478e42fad0618432fa7d7fb3d99004d2b0bdfc14f8024832b")
++}
++
++// ------------------------------------------------------------------ points (extended coordinates)
++#[derive(Clone, Copy)]
++struct Pt {
++    x: Fe,
++    y: Fe,
++    z: Fe,
++    t: Fe,
++}
++
++impl Pt {
++    fn identity() -> Pt {
++        Pt { x: Fe::ZERO, y: Fe::ONE, z: Fe::ONE, t: Fe::ZERO }
++    }
++    fn add(&self, q: &Pt) -> Pt {
++        let d2 = curve_d().add(&curve_d());
++        let a = self.y.sub(&self.x).mul(&q.y.sub(&q.x));
++        let b = self.y.add(&self.x).mul(&q.y.add(&q.x));
++        let c = self.t.mul(&d2).mul(&q.t);
++        let d = self.z.add(&self.z).mul(&q.z);
++        let e = b.sub(&a);
++        let f = d.sub(&c);
++        let g = d.add(&c);
++        let h = b.add(&a);
++        Pt { x: e.mul(&f), y: g.mul(&h), t: e.mul(&h), z: f.mul(&g) }
++    }
++    fn mul(&self, s: &[u8; 32]) -> Pt {
++        let mut r = Pt::identity();
++        for i in (0..256).rev() {
++            r = r.add(&r);
++            if (s[i / 8] >> (i % 8)) & 1 == 1 {
++                r = r.add(self);
++            }
++        }
++        r
++    }
++    fn encode(&self) -> [u8; 32] {
++        let zi = self.z.invert();
++        let x = self.x.mul(&zi);
++        let y = self.y.mul(&zi);
++        let mut b = y.to_bytes();
++        if x.is_negative() {
++            b[31] |= 0x80;
++        }
++        b
++    }
++    fn decode(b: &[u8; 32]) -> Option<Pt> {
++        let y = Fe::from_bytes(b);
++        if y.to_bytes()[..31] != b[..31] || (y.to_bytes()[31] & 0x7f) != (b[31] & 0x7f) {
++            return None; // y not reduced
++        }
++        let sign = b[31] >> 7;
++        let yy = y.sq();
++        let u = yy.sub(&Fe::ONE);
++        let v = curve_d().mul(&yy).add(&Fe::ONE);
++        // x = u v^3 (u v^7)^((p-5)/8)
++        let v3 = v.sq().mul(&v);
++        let v7 = v3.sq().mul(&v);
++        let mut e = [0xffu8; 32]; // (p - 5) / 8 = 2^252 - 3
++        e[0] = 0xfd;
++        e[31] = 0x0f;
++        let mut x = u.mul(&v3).mul(&u.mul(&v7).pow(&e));
++        let vxx = v.mul(&x.sq());
++        if !vxx.eq(&u) {
++            if vxx.eq(&u.neg()) {
++                x = x.mul(&sqrt_m1());
++            } else {
++                return None;
++            }
++        }
++        if x.is_zero() && sign == 1 {
++            return None;
++        }
++        if (x.is_negative() as u8) != sign {
++            x = x.neg();
++        }
++        Some(Pt { x, y, z: Fe::ONE, t: x.mul(&y) })
++    }
++    fn base() -> Pt {
++        let mut b = [0u8; 32];
++        b[0] = 0x58;
++        for i in 1..32 {
++            b[i] = 0x66;
++        }
++        Pt::decode(&b).expect("base point")
++    }
++}
++
++// ------------------------------------------------------------------ scalars mod L
++// L = 2^252 + 27742317777372353535851937790883648493
++const L: [u8; 32] = [
++    0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7, 0xa2, 0xde, 0xf9, 0xde, 0x14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++    0, 0, 0, 0x10,
++];
++
++/// a 512-bit little-endian number mod L (schoolbook: shift-and-subtract over the bits)
++fn reduce_mod_l(x: &[u8; 64]) -> [u8; 32] {
++    // r = r*2 + bit, then r -= L while r >= L; numbers as little-endian u64 limbs
++    let l: Vec<u64> = (0..4).map(|i| u64::from_le_bytes(L[8 * i..8 * i + 8].try_into().unwrap())).collect();
++    let mut r = [0u64; 5];
++    for i in (0..512).rev() {
++        // r <<= 1
++        let mut carry = 0u64;
++        for limb in r.iter_mut() {
++            let nc = *limb >> 63;
++            *limb = (*limb << 1) | carry;
++            carry = nc;
++        }
++        r[0] |= ((x[i / 8] >> (i % 8)) & 1) as u64;
++        // if r >= L: r -= L
++        let ge = {
++            let mut ge = r[4] > 0;
++            if !ge {
++                ge = true;
++                for k in (0..4).rev() {
++                    if r[k] != l[k] {
++                        ge = r[k] > l[k];
++                        break;
++                    }
++                }
++            }
++            ge
++        };
++        if ge {
++            let mut borrow = 0u64;
++            for k in 0..5 {
++                let lk = if k < 4 { l[k] } else { 0 };
++                let (d1, b1) = r[k].overflowing_sub(lk);
++                let (d2, b2) = d1.overflowing_sub(borrow);
++                r[k] = d2;
++                borrow = (b1 | b2) as u64;
++            }
++        }
++    }
++    let mut out = [0u8; 32];
++    for k in 0..4 {
++        out[8 * k..8 * k + 8].copy_from_slice(&r[k].to_le_bytes());
++    }
++    out
++}
++
++fn scalar_lt_l(s: &[u8; 32]) -> bool {
++    for i in (0..32).rev() {
++        if s[i] != L[i] {
++            return s[i] < L[i];
++        }
++    }
++    false
++}
++
++/// Ed25519 (RFC 8032, "cofactorless") verification: [S]B == R + [k]A.
++pub fn ed25519_verify(public: &[u8; 32], msg: &[u8], sig: &[u8; 64]) -> bool {
++    let Some(a) = Pt::decode(public) else { return false };
++    let r_bytes: [u8; 32] = sig[..32].try_into().unwrap();
++    let s: [u8; 32] = sig[32..].try_into().unwrap();
++    if !scalar_lt_l(&s) {
++        return false;
++    }
++    let Some(r) = Pt::decode(&r_bytes) else { return false };
++    let mut h = Vec::with_capacity(64 + msg.len());
++    h.extend_from_slice(&r_bytes);
++    h.extend_from_slice(public);
++    h.extend_from_slice(msg);
++    let k = reduce_mod_l(&sha512(&h));
++    let left = Pt::base().mul(&s);
++    let right = r.add(&a.mul(&k));
++    left.encode() == right.encode()
++}
++
++pub fn hex(b: &[u8]) -> String {
++    b.iter().map(|x| format!("{:02x}", x)).collect()
++}
++
++pub fn unhex(s: &str) -> Option<Vec<u8>> {
++    let s = s.trim();
++    if s.len() % 2 != 0 {
++        return None;
++    }
++    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn sha2() {
++        assert_eq!(hex(&sha256(b"abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
++        assert_eq!(hex(&sha256(b"")), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
++        let long = vec![b'a'; 1_000_000];
++        assert_eq!(hex(&sha256(&long)), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
++        let mut s = Sha256::new();
++        for c in long.chunks(777) {
++            s.update(c);
++        }
++        assert_eq!(hex(&s.finish()), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
++        assert_eq!(
++            hex(&sha512(b"abc")),
++            "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
++        );
++    }
++
++    fn arr32(s: &str) -> [u8; 32] {
++        unhex(s).unwrap().try_into().unwrap()
++    }
++    fn arr64(s: &str) -> [u8; 64] {
++        unhex(s).unwrap().try_into().unwrap()
++    }
++
++    #[test]
++    fn rfc8032_vectors() {
++        // TEST 1 (empty message)
++        let pk = arr32("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
++        let sig = arr64("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");
++        assert!(ed25519_verify(&pk, b"", &sig));
++        // TEST 2 (one byte)
++        let pk = arr32("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c");
++        let sig = arr64("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00");
++        assert!(ed25519_verify(&pk, &[0x72], &sig));
++        assert!(!ed25519_verify(&pk, &[0x73], &sig));
++        let mut bad = sig;
++        bad[10] ^= 1;
++        assert!(!ed25519_verify(&pk, &[0x72], &bad));
++        // TEST 3 (two bytes)
++        let pk = arr32("fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025");
++        let sig = arr64("6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a");
++        assert!(ed25519_verify(&pk, &[0xaf, 0x82], &sig));
++    }
++}
+diff --git a/workspace/all/lavka/src/main.rs b/workspace/all/lavka/src/main.rs
+new file mode 100644
+index 0000000..5223b33
+--- /dev/null
++++ b/workspace/all/lavka/src/main.rs
+@@ -0,0 +1,746 @@
++//! NX Redux RU: `lavka` — the core of the Duck Shop (Утиная лавка).
++//!
++//! The catalog lives in the apps repository's release: `catalog.tsv` and its Ed25519 signature
++//! `catalog.sig`. Only a catalog signed with the key below is used; every app archive must match
++//! the SHA-256 the catalog lists. Apps go to the card's Tools folder (an update of the firmware
++//! does not touch it); the previous version of each is kept for "roll back".
++//!
++//! ```text
++//! lavka update   <base url> <state>                     fetch and verify the catalog (and app pictures)
++//! lavka list     <state> <tools> <system tools>          the catalog with what is installed
++//! lavka install  <base url> <state> <tools> <id>         download, verify, install (the old one is kept)
++//! lavka remove   <state> <tools> <id>
++//! lavka rollback <state> <tools> <id>                    back to the version before the last update
++//! lavka file     <state> <tools> <zip> [--trust]         install from a file (Входящие); unknown files need --trust
++//! lavka inbox    <state> <inbox>                         what the Inbox folder holds
++//! lavka check    <base url> <state> <tools>              quietly: refresh the catalog, count updates
++//! ```
++//! Output: tab-separated lines (`progress`, `app`, `ok`, `err`, ...), read by the screen (lavka_ui.c).
++
++mod crypto;
++
++use std::collections::HashMap;
++use std::fs;
++use std::io::{self, Read, Write};
++use std::path::{Path, PathBuf};
++use std::process::{Command, Stdio};
++use std::time::Duration;
++
++/// The apps repository's signing key (its private half is a secret of that repository).
++const PUBLIC_KEY_HEX: &str = "d90d269828e72664dfeeb6f616f4e02072b3729a15424bfeecb3a106d40268f7";
++const UNZIP_7Z: &str = "/mnt/SDCARD/.system/shared/bin/7zzs.aarch64";
++const LINKS_DIR: &str = "/mnt/SDCARD/Ярлыки";
++
++// ------------------------------------------------------------------ output
++fn say(parts: &[&str]) {
++    let line: Vec<String> = parts.iter().map(|p| p.replace(['\t', '\n'], " ")).collect();
++    let mut o = io::stdout().lock();
++    let _ = writeln!(o, "{}", line.join("\t"));
++    let _ = o.flush();
++}
++
++// ------------------------------------------------------------------ catalog
++#[derive(Clone, Debug, Default)]
++struct App {
++    id: String,
++    name_ru: String,
++    name_en: String,
++    version: String,
++    file: String,
++    sha256: String,
++    zip_bytes: u64,
++    size_bytes: u64,
++    pak: String,
++    min_fw: String,
++    image: String,
++    downloads: u64,
++    desc_ru: String,
++    desc_en: String,
++    news_ru: String,
++    news_en: String,
++}
++
++const FIELDS: usize = 16;
++
++fn parse_catalog(text: &str) -> Result<Vec<App>, String> {
++    let mut lines = text.lines();
++    match lines.next() {
++        Some(h) if h.starts_with("#lavka 1") => {}
++        _ => return Err("not a catalog".into()),
++    }
++    let mut apps = Vec::new();
++    for l in lines {
++        if l.is_empty() || l.starts_with('#') {
++            continue;
++        }
++        let f: Vec<&str> = l.split('\t').collect();
++        if f.len() < FIELDS {
++            continue;
++        }
++        let un = |s: &str| s.replace("\\n", "\n");
++        let a = App {
++            id: f[0].into(),
++            name_ru: f[1].into(),
++            name_en: f[2].into(),
++            version: f[3].into(),
++            file: f[4].into(),
++            sha256: f[5].to_ascii_lowercase(),
++            zip_bytes: f[6].parse().unwrap_or(0),
++            size_bytes: f[7].parse().unwrap_or(0),
++            pak: f[8].into(),
++            min_fw: f[9].into(),
++            image: f[10].into(),
++            downloads: f[11].parse().unwrap_or(0),
++            desc_ru: un(f[12]),
++            desc_en: un(f[13]),
++            news_ru: un(f[14]),
++            news_en: un(f[15]),
++        };
++        if safe_name(&a.id) && safe_name(&a.file) && safe_name(&a.pak) && a.pak.ends_with(".pak") && a.sha256.len() == 64 {
++            apps.push(a);
++        }
++    }
++    Ok(apps)
++}
++
++/// a single plain file or folder name: no paths, no "..", nothing hidden
++fn safe_name(s: &str) -> bool {
++    !s.is_empty() && !s.contains('/') && !s.contains('\\') && !s.starts_with('.') && !s.contains("..") && !s.chars().any(|c| c.is_control())
++}
++
++fn verify_catalog(text: &[u8], sig: &[u8]) -> bool {
++    let pk: [u8; 32] = match crypto::unhex(PUBLIC_KEY_HEX).and_then(|v| v.try_into().ok()) {
++        Some(k) => k,
++        None => return false,
++    };
++    let Ok(sig): Result<[u8; 64], _> = sig.try_into() else { return false };
++    crypto::ed25519_verify(&pk, text, &sig)
++}
++
++fn load_catalog(state: &Path) -> Result<Vec<App>, String> {
++    let text = fs::read(state.join("catalog.tsv")).map_err(|_| "no catalog yet".to_string())?;
++    let sig = fs::read(state.join("catalog.sig")).map_err(|_| "no signature".to_string())?;
++    if !verify_catalog(&text, &sig) {
++        return Err("bad signature".into());
++    }
++    parse_catalog(&String::from_utf8_lossy(&text))
++}
++
++// ------------------------------------------------------------------ downloads (the system's curl)
++fn curl(url: &str, out: &Path, timeout: u64) -> Result<(), String> {
++    if !(url.starts_with("https://") || url.starts_with("http://")) || url.chars().any(|c| c.is_control() || c == ' ') {
++        return Err("bad address".into());
++    }
++    let status = Command::new("curl")
++        .args(["-fsSL", "--retry", "2", "--connect-timeout", "10", "-m", &timeout.to_string(), "-o"])
++        .arg(out)
++        .arg("--")
++        .arg(url)
++        .stdin(Stdio::null())
++        .stderr(Stdio::null())
++        .status()
++        .map_err(|_| "no curl".to_string())?;
++    if status.success() {
++        Ok(())
++    } else {
++        Err(format!("download failed ({})", status.code().unwrap_or(-1)))
++    }
++}
++
++/// a large download with progress lines (the file's size against the expected size)
++fn curl_progress(url: &str, out: &Path, expect: u64) -> Result<(), String> {
++    if !(url.starts_with("https://") || url.starts_with("http://")) || url.chars().any(|c| c.is_control() || c == ' ') {
++        return Err("bad address".into());
++    }
++    let _ = fs::remove_file(out);
++    let mut child = Command::new("curl")
++        .args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "-o"])
++        .arg(out)
++        .arg("--")
++        .arg(url)
++        .stdin(Stdio::null())
++        .stderr(Stdio::null())
++        .spawn()
++        .map_err(|_| "no curl".to_string())?;
++    let mut last = 200;
++    loop {
++        if let Ok(Some(st)) = child.try_wait() {
++            say(&["progress", "100"]);
++            return if st.success() { Ok(()) } else { Err(format!("download failed ({})", st.code().unwrap_or(-1))) };
++        }
++        let have = fs::metadata(out).map(|m| m.len()).unwrap_or(0);
++        let pct = if expect > 0 { (have * 100 / expect).min(99) } else { 0 };
++        if pct != last {
++            say(&["progress", &pct.to_string()]);
++            last = pct;
++        }
++        std::thread::sleep(Duration::from_millis(150));
++    }
++}
++
++fn file_sha256(p: &Path) -> io::Result<String> {
++    let mut f = fs::File::open(p)?;
++    let mut h = crypto::Sha256::new();
++    let mut buf = vec![0u8; 256 * 1024];
++    loop {
++        let n = f.read(&mut buf)?;
++        if n == 0 {
++            break;
++        }
++        h.update(&buf[..n]);
++    }
++    Ok(crypto::hex(&h.finish()))
++}
++
++fn base_url(b: &str) -> String {
++    b.trim_end_matches('/').to_string()
++}
++
++// ------------------------------------------------------------------ installed apps
++#[derive(Default, Debug)]
++struct Installed {
++    sha256: String,
++    version: String,
++    pak: String,
++    links: Vec<String>,
++}
++
++fn read_installed(p: &Path) -> Option<Installed> {
++    let t = fs::read_to_string(p).ok()?;
++    let mut i = Installed::default();
++    for l in t.lines() {
++        if let Some((k, v)) = l.split_once('\t') {
++            match k {
++                "sha256" => i.sha256 = v.into(),
++                "version" => i.version = v.into(),
++                "pak" => i.pak = v.into(),
++                "link" => i.links.push(v.into()),
++                _ => {}
++            }
++        }
++    }
++    if safe_name(&i.pak) { Some(i) } else { None }
++}
++
++fn write_installed(p: &Path, i: &Installed) -> io::Result<()> {
++    let mut s = format!("sha256\t{}\nversion\t{}\npak\t{}\n", i.sha256, i.version, i.pak);
++    for l in &i.links {
++        s.push_str(&format!("link\t{}\n", l));
++    }
++    fs::write(p, s)
++}
++
++fn dir_size(p: &Path) -> u64 {
++    let Ok(md) = fs::symlink_metadata(p) else { return 0 };
++    if md.is_file() {
++        return md.len();
++    }
++    if !md.is_dir() {
++        return 0;
++    }
++    fs::read_dir(p).map(|rd| rd.flatten().map(|e| dir_size(&e.path())).sum()).unwrap_or(0)
++}
++
++fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
++    fs::create_dir_all(to)?;
++    for e in fs::read_dir(from)? {
++        let e = e?;
++        let t = to.join(e.file_name());
++        let md = fs::symlink_metadata(e.path())?;
++        if md.is_dir() {
++            copy_dir(&e.path(), &t)?;
++        } else if md.is_file() {
++            fs::copy(e.path(), &t)?;
++        }
++    }
++    Ok(())
++}
++
++/// rename, or copy and delete (another file system)
++fn move_dir(from: &Path, to: &Path) -> io::Result<()> {
++    if fs::rename(from, to).is_ok() {
++        return Ok(());
++    }
++    copy_dir(from, to)?;
++    fs::remove_dir_all(from)
++}
++
++fn unzip(zip: &Path, dest: &Path) -> Result<(), String> {
++    fs::create_dir_all(dest).map_err(|e| e.to_string())?;
++    let ok = if Path::new(UNZIP_7Z).exists() {
++        Command::new(UNZIP_7Z)
++            .arg("x")
++            .arg("-y")
++            .arg(format!("-o{}", dest.display()))
++            .arg(zip)
++            .stdout(Stdio::null())
++            .stderr(Stdio::null())
++            .status()
++            .map(|s| s.success())
++            .unwrap_or(false)
++    } else {
++        Command::new("unzip")
++            .arg("-o")
++            .arg("-q")
++            .arg(zip)
++            .arg("-d")
++            .arg(dest)
++            .stdout(Stdio::null())
++            .stderr(Stdio::null())
++            .status()
++            .map(|s| s.success())
++            .unwrap_or(false)
++    };
++    if ok { Ok(()) } else { Err("could not unpack".into()) }
++}
++
++/// Shortcuts the archive brings (.lavka/links/<Name>/: link.txt with "pad", "start", "order"; logo.png),
++/// written into Ярлыки so the main screen shows them. Returns their names.
++fn make_links(stage: &Path, tools: &Path, pak: &str, links_dir: &Path) -> Vec<String> {
++    let mut made = Vec::new();
++    let Ok(rd) = fs::read_dir(stage.join(".lavka/links")) else { return made };
++    for e in rd.flatten() {
++        let name = e.file_name().to_string_lossy().into_owned();
++        if !safe_name(&name) || !e.path().is_dir() {
++            continue;
++        }
++        let spec = fs::read_to_string(e.path().join("link.txt")).unwrap_or_default();
++        let (mut pad, mut start, mut order) = (String::new(), String::new(), String::from("500"));
++        for l in spec.lines() {
++            if let Some((k, v)) = l.split_once(' ') {
++                let v = v.trim();
++                match k {
++                    "pad" if v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') => pad = v.into(),
++                    "start" if v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') => start = v.into(),
++                    "order" if v.parse::<i32>().is_ok() => order = v.into(),
++                    _ => {}
++                }
++            }
++        }
++        let dir = links_dir.join(format!("{}.pak", name));
++        if fs::create_dir_all(dir.join(".media")).is_err() {
++            continue;
++        }
++        let target = tools.join(pak).join("launch.sh");
++        let env = if start.is_empty() { String::new() } else { format!("export NX_START={}\n", start) };
++        let script = format!(
++            "#!/bin/sh\n# NX Redux RU: main-screen shortcut «{}», made by the Duck Shop\n{}exec \"{}\"\n",
++            name,
++            env,
++            target.display()
++        );
++        let _ = fs::write(dir.join("launch.sh"), script);
++        set_exec(&dir.join("launch.sh"));
++        let mut pt = String::new();
++        if !pad.is_empty() {
++            pt.push_str(&format!("id {}\n", pad));
++        }
++        pt.push_str(&format!("order {}\n", order));
++        let _ = fs::write(dir.join("pad.txt"), pt);
++        let _ = fs::copy(e.path().join("logo.png"), dir.join(".media/logo.png"));
++        made.push(name);
++    }
++    made
++}
++
++fn set_exec(p: &Path) {
++    use std::os::unix::fs::PermissionsExt;
++    if let Ok(md) = fs::metadata(p) {
++        let mut perm = md.permissions();
++        perm.set_mode(0o755);
++        let _ = fs::set_permissions(p, perm);
++    }
++}
++
++fn remove_links(links: &[String], links_dir: &Path) {
++    for l in links {
++        if safe_name(l) {
++            let _ = fs::remove_dir_all(links_dir.join(format!("{}.pak", l)));
++        }
++    }
++}
++
++/// Unpack and install a verified archive. The archive holds <pak>/ and, optionally, .lavka/.
++fn install_zip(zip: &Path, state: &Path, tools: &Path, id: &str, pak: &str, version: &str, sha: &str, links_dir: &Path) -> Result<(), String> {
++    let stage = state.join("stage");
++    let _ = fs::remove_dir_all(&stage);
++    say(&["status", "unpack"]);
++    unzip(zip, &stage)?;
++    let new_pak = stage.join(pak);
++    if !new_pak.join("launch.sh").is_file() {
++        let _ = fs::remove_dir_all(&stage);
++        return Err("the archive has no app".into());
++    }
++    set_exec(&new_pak.join("launch.sh"));
++    fs::create_dir_all(tools).map_err(|e| e.to_string())?;
++    let inst_dir = state.join("installed");
++    let old_dir = state.join("old").join(id);
++    fs::create_dir_all(&inst_dir).map_err(|e| e.to_string())?;
++    let rec = inst_dir.join(format!("{}.txt", id));
++    let prev = read_installed(&rec);
++    let target = tools.join(pak);
++    // keep the version being replaced (one step back)
++    if target.exists() {
++        say(&["status", "backup"]);
++        let _ = fs::remove_dir_all(&old_dir);
++        fs::create_dir_all(&old_dir).map_err(|e| e.to_string())?;
++        move_dir(&target, &old_dir.join(pak)).map_err(|e| e.to_string())?;
++        if prev.is_some() {
++            let _ = fs::copy(&rec, old_dir.join("installed.txt"));
++        }
++    }
++    if let Some(p) = &prev {
++        remove_links(&p.links, links_dir);
++    }
++    say(&["status", "install"]);
++    if let Err(e) = move_dir(&new_pak, &target) {
++        // put the old one back
++        let _ = move_dir(&old_dir.join(pak), &target);
++        let _ = fs::remove_dir_all(&stage);
++        return Err(e.to_string());
++    }
++    let links = make_links(&stage, tools, pak, links_dir);
++    let _ = fs::remove_dir_all(&stage);
++    write_installed(&rec, &Installed { sha256: sha.into(), version: version.into(), pak: pak.into(), links }).map_err(|e| e.to_string())?;
++    sync();
++    Ok(())
++}
++
++fn sync() {
++    let _ = Command::new("sync").status();
++}
++
++// ------------------------------------------------------------------ commands
++fn cmd_update(base: &str, state: &Path, quiet: bool) -> Result<Vec<App>, String> {
++    fs::create_dir_all(state).map_err(|e| e.to_string())?;
++    let (tmp_t, tmp_s) = (state.join("catalog.tsv.new"), state.join("catalog.sig.new"));
++    curl(&format!("{}/catalog.tsv", base_url(base)), &tmp_t, 40)?;
++    curl(&format!("{}/catalog.sig", base_url(base)), &tmp_s, 20)?;
++    let (t, s) = (fs::read(&tmp_t).map_err(|e| e.to_string())?, fs::read(&tmp_s).map_err(|e| e.to_string())?);
++    if !verify_catalog(&t, &s) {
++        let _ = fs::remove_file(&tmp_t);
++        let _ = fs::remove_file(&tmp_s);
++        return Err("the catalog's signature does not match".into());
++    }
++    let apps = parse_catalog(&String::from_utf8_lossy(&t))?;
++    fs::rename(&tmp_t, state.join("catalog.tsv")).map_err(|e| e.to_string())?;
++    fs::rename(&tmp_s, state.join("catalog.sig")).map_err(|e| e.to_string())?;
++    // pictures: fetched once each (a new name means a new picture)
++    let img = state.join("images");
++    let _ = fs::create_dir_all(&img);
++    for a in &apps {
++        if a.image.is_empty() || !safe_name(&a.image) {
++            continue;
++        }
++        let p = img.join(&a.image);
++        if !p.exists() {
++            if !quiet {
++                say(&["status", "images"]);
++            }
++            let tmp = img.join(format!("{}.part", a.image));
++            if curl(&format!("{}/{}", base_url(base), a.image), &tmp, 30).is_ok() {
++                let _ = fs::rename(&tmp, &p);
++            } else {
++                let _ = fs::remove_file(&tmp);
++            }
++        }
++    }
++    Ok(apps)
++}
++
++fn app_state(a: &App, state: &Path, tools: &Path, sys_tools: &Path) -> (&'static str, String, bool) {
++    let rec = read_installed(&state.join("installed").join(format!("{}.txt", a.id)));
++    let has_old = state.join("old").join(&a.id).join(&a.pak).is_dir();
++    match rec {
++        Some(r) if tools.join(&r.pak).join("launch.sh").is_file() => {
++            (if r.sha256 == a.sha256 { "installed" } else { "update" }, r.version, has_old)
++        }
++        _ if sys_tools.join(&a.pak).join("launch.sh").is_file() => ("builtin", String::new(), has_old),
++        _ if tools.join(&a.pak).join("launch.sh").is_file() => ("foreign", String::new(), has_old),
++        _ => ("none", String::new(), has_old),
++    }
++}
++
++fn cmd_list(state: &Path, tools: &Path, sys_tools: &Path) -> Result<(), String> {
++    let apps = load_catalog(state)?;
++    for a in &apps {
++        let (st, ver, old) = app_state(a, state, tools, sys_tools);
++        let img = if a.image.is_empty() { String::new() } else { state.join("images").join(&a.image).display().to_string() };
++        let esc = |s: &str| s.replace('\n', "\\n");
++        say(&[
++            "app",
++            &a.id,
++            &a.name_ru,
++            &a.name_en,
++            &a.version,
++            &a.zip_bytes.to_string(),
++            &a.size_bytes.to_string(),
++            &a.downloads.to_string(),
++            st,
++            &ver,
++            if old { "1" } else { "0" },
++            &img,
++            &a.min_fw,
++            &esc(&a.desc_ru),
++            &esc(&a.desc_en),
++            &esc(&a.news_ru),
++            &esc(&a.news_en),
++        ]);
++    }
++    say(&["done"]);
++    Ok(())
++}
++
++fn cmd_install(base: &str, state: &Path, tools: &Path, id: &str) -> Result<(), String> {
++    let apps = load_catalog(state)?;
++    let a = apps.iter().find(|a| a.id == id).ok_or("no such app")?;
++    let zip = state.join("download.zip");
++    say(&["status", "download"]);
++    curl_progress(&format!("{}/{}", base_url(base), a.file), &zip, a.zip_bytes)?;
++    say(&["status", "verify"]);
++    let sha = file_sha256(&zip).map_err(|e| e.to_string())?;
++    if sha != a.sha256 {
++        let _ = fs::remove_file(&zip);
++        return Err("the download is damaged (checksum)".into());
++    }
++    let r = install_zip(&zip, state, tools, &a.id, &a.pak, &a.version, &sha, Path::new(LINKS_DIR));
++    let _ = fs::remove_file(&zip);
++    r
++}
++
++fn cmd_remove(state: &Path, tools: &Path, id: &str, links_dir: &Path) -> Result<(), String> {
++    if !safe_name(id) {
++        return Err("bad id".into());
++    }
++    let rec_p = state.join("installed").join(format!("{}.txt", id));
++    let rec = read_installed(&rec_p).ok_or("not installed by the shop")?;
++    let target = tools.join(&rec.pak);
++    if target.exists() {
++        fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
++    }
++    remove_links(&rec.links, links_dir);
++    let _ = fs::remove_dir_all(state.join("old").join(id));
++    let _ = fs::remove_file(rec_p);
++    sync();
++    Ok(())
++}
++
++fn cmd_rollback(state: &Path, tools: &Path, id: &str, links_dir: &Path) -> Result<(), String> {
++    if !safe_name(id) {
++        return Err("bad id".into());
++    }
++    let old_dir = state.join("old").join(id);
++    let rec_p = state.join("installed").join(format!("{}.txt", id));
++    let cur = read_installed(&rec_p).ok_or("not installed by the shop")?;
++    let old = read_installed(&old_dir.join("installed.txt")).ok_or("no previous version")?;
++    let old_pak = old_dir.join(&old.pak);
++    if !old_pak.join("launch.sh").is_file() {
++        return Err("no previous version".into());
++    }
++    // swap: current -> old, old -> current
++    let swap = state.join("swap");
++    let _ = fs::remove_dir_all(&swap);
++    fs::create_dir_all(&swap).map_err(|e| e.to_string())?;
++    let target = tools.join(&cur.pak);
++    if target.exists() {
++        move_dir(&target, &swap.join(&cur.pak)).map_err(|e| e.to_string())?;
++    }
++    move_dir(&old_pak, &tools.join(&old.pak)).map_err(|e| e.to_string())?;
++    let _ = fs::remove_dir_all(&old_dir);
++    fs::create_dir_all(&old_dir).map_err(|e| e.to_string())?;
++    if swap.join(&cur.pak).exists() {
++        move_dir(&swap.join(&cur.pak), &old_dir.join(&cur.pak)).map_err(|e| e.to_string())?;
++    }
++    let _ = fs::remove_dir_all(&swap);
++    write_installed(&old_dir.join("installed.txt"), &cur).map_err(|e| e.to_string())?;
++    // the shortcuts stay as they are: they point at the folder, which keeps its name
++    let mut back = old;
++    back.links = cur.links;
++    let _ = links_dir;
++    write_installed(&rec_p, &back).map_err(|e| e.to_string())?;
++    sync();
++    Ok(())
++}
++
++/// Install from a file (the Inbox): a file the catalog knows (same checksum) is trusted; any other
++/// needs --trust (the screen asks first) and must hold exactly one app folder.
++fn cmd_file(state: &Path, tools: &Path, zip: &Path, trust: bool) -> Result<(), String> {
++    say(&["status", "verify"]);
++    let sha = file_sha256(zip).map_err(|e| e.to_string())?;
++    let apps = load_catalog(state).unwrap_or_default();
++    if let Some(a) = apps.iter().find(|a| a.sha256 == sha) {
++        install_zip(zip, state, tools, &a.id, &a.pak, &a.version, &sha, Path::new(LINKS_DIR))?;
++        let _ = fs::remove_file(zip);
++        return Ok(());
++    }
++    if !trust {
++        return Err("unknown".into());
++    }
++    // find the single .pak folder inside
++    let peek = state.join("peek");
++    let _ = fs::remove_dir_all(&peek);
++    unzip(zip, &peek)?;
++    let paks: Vec<String> = fs::read_dir(&peek)
++        .map_err(|e| e.to_string())?
++        .flatten()
++        .map(|e| e.file_name().to_string_lossy().into_owned())
++        .filter(|n| n.ends_with(".pak") && safe_name(n))
++        .collect();
++    let _ = fs::remove_dir_all(&peek);
++    if paks.len() != 1 {
++        return Err("the archive must hold exactly one app".into());
++    }
++    let pak = &paks[0];
++    let id: String = format!("file-{}", pak.trim_end_matches(".pak").chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase());
++    install_zip(zip, state, tools, &id, pak, "файл", &sha, Path::new(LINKS_DIR))?;
++    let _ = fs::remove_file(zip);
++    Ok(())
++}
++
++fn cmd_inbox(state: &Path, inbox: &Path) {
++    let apps = load_catalog(state).unwrap_or_default();
++    let by_sha: HashMap<&str, &App> = apps.iter().map(|a| (a.sha256.as_str(), a)).collect();
++    if let Ok(rd) = fs::read_dir(inbox) {
++        for e in rd.flatten() {
++            let p = e.path();
++            let n = e.file_name().to_string_lossy().into_owned();
++            if n.starts_with('.') || !n.to_ascii_lowercase().ends_with(".zip") {
++                continue;
++            }
++            let sha = file_sha256(&p).unwrap_or_default();
++            match by_sha.get(sha.as_str()) {
++                Some(a) => say(&["file", &p.display().to_string(), "known", &a.name_ru, &a.name_en]),
++                None => say(&["file", &p.display().to_string(), "unknown", &n, &n]),
++            }
++        }
++    }
++    say(&["done"]);
++}
++
++/// Returns the number of updates and whether the catalog could be refreshed (offline: the saved one counts).
++fn cmd_check(base: &str, state: &Path, tools: &Path, sys_tools: &Path) -> (usize, bool) {
++    let fresh = cmd_update(base, state, true);
++    let ok = fresh.is_ok();
++    let apps = fresh.or_else(|_| load_catalog(state)).unwrap_or_default();
++    let n = apps.iter().filter(|a| app_state(a, state, tools, sys_tools).0 == "update").count();
++    let _ = fs::write(state.join("updates.txt"), format!("{}\n", n));
++    (n, ok)
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let arg = |i: usize| a.get(i).cloned().unwrap_or_default();
++    let p = |i: usize| PathBuf::from(arg(i));
++    let res: Result<(), String> = match arg(1).as_str() {
++        "update" if a.len() >= 4 => cmd_update(&arg(2), &p(3), false).map(|apps| say(&["ok", &apps.len().to_string()])),
++        "list" if a.len() >= 5 => cmd_list(&p(2), &p(3), &p(4)),
++        "install" if a.len() >= 6 => cmd_install(&arg(2), &p(3), &p(4), &arg(5)).map(|_| say(&["ok"])),
++        "remove" if a.len() >= 5 => cmd_remove(&p(2), &p(3), &arg(4), Path::new(LINKS_DIR)).map(|_| say(&["ok"])),
++        "rollback" if a.len() >= 5 => cmd_rollback(&p(2), &p(3), &arg(4), Path::new(LINKS_DIR)).map(|_| say(&["ok"])),
++        "file" if a.len() >= 5 => cmd_file(&p(2), &p(3), &p(4), arg(5) == "--trust").map(|_| say(&["ok"])),
++        "inbox" if a.len() >= 4 => {
++            cmd_inbox(&p(2), &p(3));
++            Ok(())
++        }
++        "check" if a.len() >= 6 => {
++            let (n, fresh) = cmd_check(&arg(2), &p(3), &p(4), &p(5));
++            say(&["updates", &n.to_string()]);
++            if fresh { Ok(()) } else { Err("offline".into()) }
++        }
++        _ => {
++            eprintln!("usage: lavka update|list|install|remove|rollback|file|inbox|check ...");
++            std::process::exit(2);
++        }
++    };
++    if let Err(e) = res {
++        say(&["err", &e]);
++        std::process::exit(1);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    // signed with the repository key by `openssl pkeyutl -sign -rawin` (as the apps repository's build does)
++    const T_TSV: &[u8] = "id\tname\nmusic\tМузыка\n".as_bytes();
++    const T_SIG: &str = include_str!("../tests/t.sig.hex");
++
++    #[test]
++    fn openssl_signature() {
++        let sig = crypto::unhex(T_SIG).unwrap();
++        assert!(verify_catalog(T_TSV, &sig));
++        let mut bad = T_TSV.to_vec();
++        bad[3] ^= 1;
++        assert!(!verify_catalog(&bad, &sig));
++    }
++
++    #[test]
++    fn names() {
++        assert!(safe_name("Music Player.pak"));
++        assert!(!safe_name("../x") && !safe_name(".hidden") && !safe_name("a/b") && !safe_name(""));
++    }
++
++    fn catalog_line(id: &str, pak: &str, sha: &str) -> String {
++        format!("{id}\tМузыка\tMusic\t1.0\t{id}.zip\t{sha}\t10\t20\t{pak}\tru30\t{id}.png\t5\tописание\\nстрока 2\tdesc\tновое\tnews\n")
++    }
++
++    #[test]
++    fn catalog_parses_and_rejects() {
++        let sha = "a".repeat(64);
++        let t = format!("#lavka 1\n{}{}", catalog_line("music", "Music Player.pak", &sha), catalog_line("evil", "../x.pak", &sha));
++        let apps = parse_catalog(&t).unwrap();
++        assert_eq!(apps.len(), 1);
++        assert_eq!(apps[0].desc_ru, "описание\nстрока 2");
++        assert!(parse_catalog("hello").is_err());
++    }
++
++    #[test]
++    fn install_remove_rollback() {
++        let root = std::env::temp_dir().join(format!("lavka-test-{}", std::process::id()));
++        let _ = fs::remove_dir_all(&root);
++        let (state, tools, links) = (root.join("state"), root.join("Tools"), root.join("links"));
++        fs::create_dir_all(&state).unwrap();
++        // build an archive like the apps repository does: <pak>/ and .lavka/links/<Name>/
++        let make = |ver: &str| -> PathBuf {
++            let src = root.join(format!("src-{ver}"));
++            fs::create_dir_all(src.join("Demo.pak")).unwrap();
++            fs::write(src.join("Demo.pak/launch.sh"), format!("#!/bin/sh\necho {ver}\n")).unwrap();
++            fs::create_dir_all(src.join(".lavka/links/Демо")).unwrap();
++            fs::write(src.join(".lavka/links/Демо/link.txt"), "pad vinyl\nstart vinyl\norder 4\n").unwrap();
++            fs::write(src.join(".lavka/links/Демо/logo.png"), b"png").unwrap();
++            let zip = root.join(format!("demo-{ver}.zip"));
++            let ok = Command::new("sh")
++                .arg("-c")
++                .arg(format!("cd '{}' && zip -qr '{}' Demo.pak .lavka", src.display(), zip.display()))
++                .status()
++                .map(|s| s.success())
++                .unwrap_or(false);
++            assert!(ok, "zip is needed for this test");
++            zip
++        };
++        let z1 = make("1");
++        let s1 = file_sha256(&z1).unwrap();
++        install_zip(&z1, &state, &tools, "demo", "Demo.pak", "1", &s1, &links).unwrap();
++        assert!(fs::read_to_string(tools.join("Demo.pak/launch.sh")).unwrap().contains("echo 1"));
++        let ls = fs::read_to_string(links.join("Демо.pak/launch.sh")).unwrap();
++        assert!(ls.contains("NX_START=vinyl") && ls.contains("Demo.pak/launch.sh"));
++        assert_eq!(fs::read_to_string(links.join("Демо.pak/pad.txt")).unwrap(), "id vinyl\norder 4\n");
++        // update: the old version is kept
++        let z2 = make("2");
++        let s2 = file_sha256(&z2).unwrap();
++        install_zip(&z2, &state, &tools, "demo", "Demo.pak", "2", &s2, &links).unwrap();
++        assert!(fs::read_to_string(tools.join("Demo.pak/launch.sh")).unwrap().contains("echo 2"));
++        assert!(state.join("old/demo/Demo.pak/launch.sh").is_file());
++        // roll back, and back again
++        cmd_rollback(&state, &tools, "demo", &links).unwrap();
++        assert!(fs::read_to_string(tools.join("Demo.pak/launch.sh")).unwrap().contains("echo 1"));
++        assert_eq!(read_installed(&state.join("installed/demo.txt")).unwrap().version, "1");
++        cmd_rollback(&state, &tools, "demo", &links).unwrap();
++        assert!(fs::read_to_string(tools.join("Demo.pak/launch.sh")).unwrap().contains("echo 2"));
++        // remove: the app, its shortcut, the kept version
++        cmd_remove(&state, &tools, "demo", &links).unwrap();
++        assert!(!tools.join("Demo.pak").exists() && !links.join("Демо.pak").exists() && !state.join("old/demo").exists());
++        let _ = fs::remove_dir_all(&root);
++    }
++}
+diff --git a/workspace/all/lavka/tests/t.sig.hex b/workspace/all/lavka/tests/t.sig.hex
+new file mode 100644
+index 0000000..e39a796
+--- /dev/null
++++ b/workspace/all/lavka/tests/t.sig.hex
+@@ -0,0 +1 @@
++146720a6e7d5d767970e03cb371063b9c2ee60351046ba7d848bca8673119412f1fdab59e6660b4a06f591609b44eb70aaff850ec483ce1fea999875aff9d10b
+\ No newline at end of file
 diff --git a/workspace/all/libgametimedb/Makefile b/workspace/all/libgametimedb/Makefile
 index dd320a5..208037e 100644
 --- a/workspace/all/libgametimedb/Makefile
@@ -178280,7 +180656,7 @@ index 0000000..683ae67
 +bool AppLinks_isLink(const char* path);
 +#endif
 diff --git a/workspace/all/nextui/content.c b/workspace/all/nextui/content.c
-index 36c7bc9..f1c3955 100644
+index 36c7bc9..b30555c 100644
 --- a/workspace/all/nextui/content.c
 +++ b/workspace/all/nextui/content.c
 @@ -2,6 +2,7 @@
@@ -178299,7 +180675,7 @@ index 36c7bc9..f1c3955 100644
  #include "shortcuts.h"
  #include "config.h"
  #include "arcade_names.h"
-@@ -239,9 +241,22 @@ static void Directory_index(Directory* self) {
+@@ -239,9 +241,40 @@ static void Directory_index(Directory* self) {
  			continue;
  		char* filename = slash + 1;
  		char* alias = collection_games ? consoleAlias(&console_maps, entry->path) : NULL;
@@ -178311,8 +180687,10 @@ index 36c7bc9..f1c3955 100644
 +		if (!alias && map && !system_tool)
  			alias = Hash_get(map, filename);
  		bool from_map = alias != NULL;
-+		// NX Redux RU: the Apps tab sorts by the names it shows (translated), not the pak folder names
-+		if (!alias && system_tool && I18N_enabled()) {
++		// NX Redux RU: the Apps tab sorts by the names it shows (translated), not the pak folder names;
++		// apps from the Duck Shop (on the card) are translated the same way
++		bool shop_tool = exactMatch(TOOLS_PATH, self->path) && suffixMatch(".pak", entry->path);
++		if (!alias && (system_tool || shop_tool) && I18N_enabled()) {
 +			const char* tr = I18N_trs(entry->name);
 +			if (tr && strcmp(tr, entry->name)) {
 +				free(entry->name);
@@ -178320,10 +180698,26 @@ index 36c7bc9..f1c3955 100644
 +				resort = true;
 +			}
 +		}
++		// NX Redux RU: the Duck Shop shows how many updates its last quiet check found
++		if (!alias && exactMatch(TOOLS_PATH, self->path) && suffixMatch("/Duck Shop.pak", entry->path)) {
++			FILE* uf = fopen(SHARED_USERDATA_PATH "/lavka/updates.txt", "r");
++			int nup = 0;
++			if (uf) {
++				if (fscanf(uf, "%d", &nup) != 1)
++					nup = 0;
++				fclose(uf);
++			}
++			if (nup > 0) {
++				char badge[MAX_PATH];
++				snprintf(badge, sizeof(badge), "%s · %d", entry->name, nup);
++				free(entry->name);
++				entry->name = strdup(badge);
++			}
++		}
  		if (!alias && use_arcade && entry->type == ENTRY_ROM)
  			alias = (char*)arcadeName(entry->path);
  		if (alias) {
-@@ -530,7 +545,7 @@ int isConsoleDir(char* path) {
+@@ -530,7 +563,7 @@ int isConsoleDir(char* path) {
  
  // Bump this whenever the index-building logic changes, so existing caches are
  // rebuilt once after an upgrade without users clearing them.
@@ -178332,7 +180726,7 @@ index 36c7bc9..f1c3955 100644
  static uint64_t fnv1a64(const char* str) {
  	uint64_t h = 0xCBF29CE484222325ULL;
  	for (; *str; str++)
-@@ -598,6 +613,23 @@ static uint64_t cacheSourcesFingerprint(void) {
+@@ -598,6 +631,23 @@ static uint64_t cacheSourcesFingerprint(void) {
  		snprintf(path, sizeof(path), "%s/%s", ROMS_PATH, dp->d_name);
  		if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) {
  			fingerprintMix(&fp, path);
@@ -178356,7 +180750,7 @@ index 36c7bc9..f1c3955 100644
  			// per-console map.txt: appearing, vanishing, or being edited all
  			// change the fingerprint (a missing file is a stable contribution)
  			snprintf(map_path, sizeof(map_path), "%s/map.txt", path);
-@@ -1273,6 +1305,7 @@ static Array* getRoms(void) {
+@@ -1273,6 +1323,7 @@ static Array* getRoms(void) {
  		Entry* entry = emu_memo->items[i];
  		EntryArray_push(entries, Entry_newNamed(entry->path, entry->type, entry->name));
  	}
@@ -178364,7 +180758,7 @@ index 36c7bc9..f1c3955 100644
  	return entries;
  }
  
-@@ -1286,7 +1319,10 @@ unsigned Content_libraryGen(void) {
+@@ -1286,7 +1337,10 @@ unsigned Content_libraryGen(void) {
  }
  
  int Content_hasConsoles(void) {
@@ -178702,7 +181096,7 @@ index 14d5177..4c6b883 100644
  	else if (at_root && tab == MENU_TAB_COLLECTIONS)
  		k = TILE_COLLECTION;
 diff --git a/workspace/all/nextui/tiles.c b/workspace/all/nextui/tiles.c
-index 3eed737..dee37e7 100644
+index 3eed737..eca0498 100644
 --- a/workspace/all/nextui/tiles.c
 +++ b/workspace/all/nextui/tiles.c
 @@ -3,6 +3,7 @@
@@ -178786,7 +181180,7 @@ index 3eed737..dee37e7 100644
  	int pad = NX_DPF(TOOL_PAD_DP * s);
  	int icon_px = t->carousel ? (int)(r.h * CAROUSEL_TOOL_ICON_SHARE + 0.5f) : NX_DPF(TOOL_ICON_DP * s);
  	// the icon by what it shows: its pixels one height on every tile (Tiles_toolIconSized), a wide one capped and centred
-@@ -1119,12 +1167,37 @@ const char* Tiles_toolIcon(const char* pak_name) {
+@@ -1119,12 +1167,38 @@ const char* Tiles_toolIcon(const char* pak_name) {
  		{"PortMaster", "menu_icon_portmaster.png"},
  		{"Cheat Database", "menu_icon_cheats.png"},
  		{"Splore", "menu_icon_splore.png"},
@@ -178802,6 +181196,7 @@ index 3eed737..dee37e7 100644
 +		{"Clock", "menu_icon_clock.png"},
 +		{"Reader", "menu_icon_reader.png"},
 +		{"App Shortcuts", "menu_icon_shortcuts.png"},
++		{"Duck Shop", "menu_icon_shop.png"},
 +	};
 +	// NX Redux RU tools have Cyrillic names, which looseMatch (ASCII letters
 +	// and digits only) cannot tell apart: match those exactly first.
@@ -182888,7 +185283,7 @@ index 3dd9144..d1a18a3 100644
  	GFX_wrapText(font.small, text, w, 0);
  	PAD_reset();
 diff --git a/workspace/all/settings/settings_updater.c b/workspace/all/settings/settings_updater.c
-index 1d35ffc..a6db94d 100644
+index 1d35ffc..ca00a56 100644
 --- a/workspace/all/settings/settings_updater.c
 +++ b/workspace/all/settings/settings_updater.c
 @@ -15,6 +15,7 @@
@@ -182899,7 +185294,7 @@ index 1d35ffc..a6db94d 100644
  #include "utils.h"
  #include <sys/wait.h>
  
-@@ -28,6 +29,7 @@
+@@ -28,17 +29,28 @@
  #include "ui_menubar.h"
  #include "wget_fetch.h"
  #include "updater_url.h"
@@ -182907,7 +185302,12 @@ index 1d35ffc..a6db94d 100644
  #include <ctype.h>
  #include <signal.h>
  #include <strings.h>
-@@ -37,8 +39,15 @@
+ #include <sys/statvfs.h>
++#include <dirent.h>
++#include <sys/stat.h>
++#include <time.h>
+ 
+ // ============================================
  // Configuration
  // ============================================
  
@@ -182925,7 +185325,7 @@ index 1d35ffc..a6db94d 100644
  // Web endpoint that 302-redirects to /releases/tag/<TAG>; unlike
  // api.github.com it is not subject to the 60 req/hour per-IP rate limit.
  #define UPDATER_WEB_LATEST_URL \
-@@ -167,6 +176,50 @@ static int run_command(char* const argv[]) {
+@@ -167,6 +179,50 @@ static int run_command(char* const argv[]) {
  	return -1;
  }
  
@@ -182976,15 +185376,71 @@ index 1d35ffc..a6db94d 100644
  // ============================================
  // Background auto-check thread
  // ============================================
-@@ -256,6 +309,7 @@ static void process_auto_check_result(void) {
+@@ -256,9 +312,63 @@ static void process_auto_check_result(void) {
  typedef struct {
  	volatile int done;
  	volatile int success;
-+	volatile int pct; // 0..100 over both passes
++	volatile int pct; // 0..100 over all passes
++	volatile int backing_up; // NX Redux RU: the backup pass runs
  	char error[256];
  } ExtractContext;
  
-@@ -269,15 +323,16 @@ static void* extract_thread(void* arg) {
++// NX Redux RU: before an update, saves and settings go into "Бэкапы/<date time>.zip" on the card;
++// the last 3 are kept. Left out: the Duck Shop's downloads and kept app versions (they are not
++// settings), logs. A failed backup does not stop the update (the card may be short of space).
++#define BACKUP_DIR SDCARD_PATH "/Бэкапы"
++#define BACKUP_KEEP 3
++
++static int backup_cmp(const void* a, const void* b) { return strcmp(*(char* const*)a, *(char* const*)b); }
++
++static void backup_prune(void) {
++	DIR* d = opendir(BACKUP_DIR);
++	if (!d)
++		return;
++	char* names[256];
++	int n = 0;
++	struct dirent* e;
++	while ((e = readdir(d)) && n < 256) {
++		size_t l = strlen(e->d_name);
++		// only the backups this updater made: "YYYY-MM-DD_HH-MM.zip"
++		if (l == 20 && e->d_name[4] == '-' && e->d_name[10] == '_' && !strcmp(e->d_name + 16, ".zip"))
++			names[n++] = strdup(e->d_name);
++	}
++	closedir(d);
++	qsort(names, (size_t)n, sizeof(char*), backup_cmp);
++	for (int i = 0; i < n; i++) {
++		if (i < n - BACKUP_KEEP) {
++			char p[512];
++			snprintf(p, sizeof(p), "%s/%s", BACKUP_DIR, names[i]);
++			unlink(p);
++		}
++		free(names[i]);
++	}
++}
++
++static void backup_before_update(volatile int* pct) {
++	mkdir(BACKUP_DIR, 0755);
++	char name[64], path[512], tmp[512];
++	time_t t = time(NULL);
++	strftime(name, sizeof(name), "%Y-%m-%d_%H-%M.zip", localtime(&t));
++	snprintf(path, sizeof(path), "%s/%s", BACKUP_DIR, name);
++	snprintf(tmp, sizeof(tmp), "%s.part", path);
++	unlink(tmp);
++	char* argv[] = {UPDATER_7Z, "a", "-tzip", "-mx=1", "-bsp1", "-bso0", "-y", tmp, SDCARD_PATH "/Saves", SDCARD_PATH "/.userdata",
++					"-xr!lavka", "-xr!*.log", "-xr!logs", NULL};
++	int ret = run_command_progress(argv, pct, 0, 20);
++	if (ret == 0 || ret == 1) // 1: a warning (a file in use), the archive is there
++		rename(tmp, path);
++	else
++		unlink(tmp);
++	sync();
++	backup_prune();
++}
++
+ static void* extract_thread(void* arg) {
+ 	ExtractContext* ctx = (ExtractContext*)arg;
+ 
+@@ -269,15 +379,19 @@ static void* extract_thread(void* arg) {
  	// so that part only adds what is missing (-aos). The system parts -
  	// MinUI.zip, the pakz, the stock-launcher shim and the shader sources -
  	// are always replaced (-aoa) in a second pass.
@@ -182997,15 +185453,18 @@ index 1d35ffc..a6db94d 100644
  						   "MinUI.zip", "*.pakz", "trimui", "README.txt", "Shaders/glsl", NULL};
  
 -	int ret = run_command(user_argv);
++	ctx->backing_up = 1;
++	backup_before_update(&ctx->pct);
++	ctx->backing_up = 0;
 +	// the card skeleton is small; MinUI.zip (the system) is most of the bytes
-+	int ret = run_command_progress(user_argv, &ctx->pct, 0, 15);
++	int ret = run_command_progress(user_argv, &ctx->pct, 20, 30);
  	if (ret == 0)
 -		ret = run_command(system_argv);
-+		ret = run_command_progress(system_argv, &ctx->pct, 15, 100);
++		ret = run_command_progress(system_argv, &ctx->pct, 30, 100);
  	if (ret != 0) {
  		// Don't leave the zip in the card root: a retry downloads it again,
  		// and Windows Explorer prompts for a "multi-volume set" on a bad zip.
-@@ -309,46 +364,24 @@ static WgetDownloadJob dl_ctx;
+@@ -309,46 +423,24 @@ static WgetDownloadJob dl_ctx;
  // Full-screen update page helpers
  // ============================================
  
@@ -183062,7 +185521,7 @@ index 1d35ffc..a6db94d 100644
  }
  
  // ============================================
-@@ -472,51 +505,12 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -472,51 +564,12 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
  	return 1;
  }
  
@@ -183119,7 +185578,7 @@ index 1d35ffc..a6db94d 100644
  }
  
  // Compute the SHA-256 of a file as a lowercase hex string, using the device's
-@@ -626,10 +620,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -626,10 +679,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  		int eta_sec = dl_ctx.eta;
  
  		char dl_status[256];
@@ -183134,7 +185593,7 @@ index 1d35ffc..a6db94d 100644
  
  		char speed_str[32] = "";
  		char eta_str[32] = "";
-@@ -668,7 +664,9 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -668,7 +723,9 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  
  	// --- Verify integrity before extracting over the system partition ---
  	{
@@ -183145,7 +185604,7 @@ index 1d35ffc..a6db94d 100644
  		int vr = verify_update_hash(DOWNLOAD_PATH, release->expected_sha256);
  		if (vr < 0) { // -1 = mismatch (corrupted download); 0 = nothing to check
  			unlink(DOWNLOAD_PATH);
-@@ -693,8 +691,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -693,8 +750,16 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  	while (!ex.done) {
  		GFX_startFrame();
  		PAD_poll();
@@ -183153,14 +185612,18 @@ index 1d35ffc..a6db94d 100644
 -						   "Please do not power off...", -1, NULL, NULL, 0);
 +		char st[160];
 +		bool ru = I18N_enabled();
-+		snprintf(st, sizeof(st), ru ? "Шаг 3 из 3 · установка — %d%%" : "Step 3 of 3 · installing — %d%%", ex.pct);
++		if (ex.backing_up)
++			snprintf(st, sizeof(st), ru ? "Шаг 3 из 3 · бэкап сохранений и настроек — %d%%" : "Step 3 of 3 · backing up saves and settings — %d%%",
++					 ex.pct);
++		else
++			snprintf(st, sizeof(st), ru ? "Шаг 3 из 3 · установка — %d%%" : "Step 3 of 3 · installing — %d%%", ex.pct);
 +		// the detail line sits under the bar: keep the warning in sight the whole time
 +		render_update_page(screen, "Installing Update", st, ex.pct,
 +						   ru ? "Не выключайте приставку" : "Do not power off", NULL, 0);
  	}
  	__sync_synchronize();
  	pthread_join(tid, NULL);
-@@ -709,9 +711,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -709,9 +774,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  	// --- Reboot ---
  	PWR_enableSleep();
  	PWR_enableAutosleep();

@@ -1,9 +1,10 @@
 diff --git a/CHANGES-RU.md b/CHANGES-RU.md
 new file mode 100644
-index 0000000..83394f0
+index 0000000..7adaf3f
 --- /dev/null
 +++ b/CHANGES-RU.md
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
++- Утиная лавка снова загружает каталог: раньше она писала «Нет связи» даже при работающем Wi-Fi
 +- Новое окно перед обновлением: всё важное на одном экране
 +- Прошивка ставится целиком, без выбора приложений. Отключённые раньше вернутся
 +- При нехватке места или заряда обновление не начнётся
@@ -175816,10 +175817,10 @@ index 0000000..265134f
 +	rm -rf build/
 diff --git a/workspace/all/lavka/lavka_ui.c b/workspace/all/lavka/lavka_ui.c
 new file mode 100644
-index 0000000..98e6baf
+index 0000000..7057863
 --- /dev/null
 +++ b/workspace/all/lavka/lavka_ui.c
-@@ -0,0 +1,840 @@
+@@ -0,0 +1,843 @@
 +// NX Redux RU: "Утиная лавка" (Duck Shop) — the apps shop, a Graphite screen over the Rust core `lavka`.
 +//
 +// Tabs (L1/R1): all apps · installed · updates · Inbox (archives put in "Утиная лавка/Входящие").
@@ -176139,6 +176140,9 @@ index 0000000..98e6baf
 +	const char* e = last_err;
 +	if (strstr(e, "signature"))
 +		e = L("The catalog's signature does not match: it was not used.", "Подпись каталога не совпала — он не использован.");
++	else if (strstr(e, "certificate"))
++		e = L("The secure connection could not be verified. Check the date and time, then press START.",
++			  "Не удалось проверить защищённое соединение. Проверь дату и время и нажми START.");
 +	else if (strstr(e, "download failed") || strstr(e, "no curl"))
 +		e = L("No connection. Check Wi-Fi.", "Нет связи. Проверь Wi-Fi.");
 +	else if (strstr(e, "checksum"))
@@ -177241,10 +177245,10 @@ index 0000000..9378e63
 +}
 diff --git a/workspace/all/lavka/src/main.rs b/workspace/all/lavka/src/main.rs
 new file mode 100644
-index 0000000..5223b33
+index 0000000..eda9e87
 --- /dev/null
 +++ b/workspace/all/lavka/src/main.rs
-@@ -0,0 +1,746 @@
+@@ -0,0 +1,779 @@
 +//! NX Redux RU: `lavka` — the core of the Duck Shop (Утиная лавка).
 +//!
 +//! The catalog lives in the apps repository's release: `catalog.tsv` and its Ed25519 signature
@@ -177277,6 +177281,8 @@ index 0000000..5223b33
 +const PUBLIC_KEY_HEX: &str = "d90d269828e72664dfeeb6f616f4e02072b3729a15424bfeecb3a106d40268f7";
 +const UNZIP_7Z: &str = "/mnt/SDCARD/.system/shared/bin/7zzs.aarch64";
 +const LINKS_DIR: &str = "/mnt/SDCARD/Ярлыки";
++/// The console itself has no CA store: these are the certificates NX Redux ships (as in ca_bundle.h).
++const CA_BUNDLE: &str = "/mnt/SDCARD/.system/shared/ssl/ca-certificates.crt";
 +
 +// ------------------------------------------------------------------ output
 +fn say(parts: &[&str]) {
@@ -177374,11 +177380,29 @@ index 0000000..5223b33
 +}
 +
 +// ------------------------------------------------------------------ downloads (the system's curl)
++/// curl with the CA certificates the console lacks; CURL_CA_BUNDLE, when set, is read by curl itself.
++fn curl_command(ca: &Path) -> Command {
++    let mut c = Command::new("curl");
++    let from_env = std::env::var_os("CURL_CA_BUNDLE").is_some_and(|p| Path::new(&p).is_file());
++    if !from_env && ca.is_file() {
++        c.arg("--cacert").arg(ca);
++    }
++    c
++}
++
++/// 51, 60, 77: the server's certificate could not be verified (a wrong clock, or no CA certificates)
++fn curl_error(code: Option<i32>) -> String {
++    match code {
++        Some(c @ (51 | 60 | 77)) => format!("certificate not verified ({})", c),
++        c => format!("download failed ({})", c.unwrap_or(-1)),
++    }
++}
++
 +fn curl(url: &str, out: &Path, timeout: u64) -> Result<(), String> {
 +    if !(url.starts_with("https://") || url.starts_with("http://")) || url.chars().any(|c| c.is_control() || c == ' ') {
 +        return Err("bad address".into());
 +    }
-+    let status = Command::new("curl")
++    let status = curl_command(Path::new(CA_BUNDLE))
 +        .args(["-fsSL", "--retry", "2", "--connect-timeout", "10", "-m", &timeout.to_string(), "-o"])
 +        .arg(out)
 +        .arg("--")
@@ -177390,7 +177414,7 @@ index 0000000..5223b33
 +    if status.success() {
 +        Ok(())
 +    } else {
-+        Err(format!("download failed ({})", status.code().unwrap_or(-1)))
++        Err(curl_error(status.code()))
 +    }
 +}
 +
@@ -177400,7 +177424,7 @@ index 0000000..5223b33
 +        return Err("bad address".into());
 +    }
 +    let _ = fs::remove_file(out);
-+    let mut child = Command::new("curl")
++    let mut child = curl_command(Path::new(CA_BUNDLE))
 +        .args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "-o"])
 +        .arg(out)
 +        .arg("--")
@@ -177413,7 +177437,7 @@ index 0000000..5223b33
 +    loop {
 +        if let Ok(Some(st)) = child.try_wait() {
 +            say(&["progress", "100"]);
-+            return if st.success() { Ok(()) } else { Err(format!("download failed ({})", st.code().unwrap_or(-1))) };
++            return if st.success() { Ok(()) } else { Err(curl_error(st.code())) };
 +        }
 +        let have = fs::metadata(out).map(|m| m.len()).unwrap_or(0);
 +        let pct = if expect > 0 { (have * 100 / expect).min(99) } else { 0 };
@@ -177920,6 +177944,19 @@ index 0000000..5223b33
 +        let mut bad = T_TSV.to_vec();
 +        bad[3] ^= 1;
 +        assert!(!verify_catalog(&bad, &sig));
++    }
++
++    #[test]
++    fn curl_gets_the_ca_bundle() {
++        let ca = std::env::temp_dir().join(format!("lavka-ca-{}.crt", std::process::id()));
++        fs::write(&ca, b"pem").unwrap();
++        std::env::remove_var("CURL_CA_BUNDLE");
++        let args: Vec<_> = curl_command(&ca).get_args().map(|a| a.to_owned()).collect();
++        assert_eq!(args, ["--cacert".as_ref(), ca.as_os_str()]);
++        fs::remove_file(&ca).unwrap();
++        assert_eq!(curl_command(&ca).get_args().count(), 0);
++        assert_eq!(curl_error(Some(60)), "certificate not verified (60)");
++        assert_eq!(curl_error(Some(6)), "download failed (6)");
 +    }
 +
 +    #[test]

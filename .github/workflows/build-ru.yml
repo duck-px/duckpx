@@ -271,8 +271,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # The list of changes comes with the patch; the console shows it before an update.
+          CHANGES="$(cat CHANGES-RU.md 2>/dev/null || echo '- Исправления и улучшения')"
           cat > notes.md <<EOF
           **NX Redux · Русское издание+** — сборка ${RU_TAG} (на основе NX Redux 2.5.1).
+
+          **Что нового**
+
+          ${CHANGES}
 
           **Установка:** распакуйте zip в корень SD-карты с заменой файлов и включите приставку.
           **Обновление:** Настройки → Об устройстве → Обновление — приставка скачает эту версию сама.

@@ -1,5 +1,15 @@
+diff --git a/CHANGES-RU.md b/CHANGES-RU.md
+new file mode 100644
+index 0000000..83394f0
+--- /dev/null
++++ b/CHANGES-RU.md
+@@ -0,0 +1,4 @@
++- Новое окно перед обновлением: всё важное на одном экране
++- Прошивка ставится целиком, без выбора приложений. Отключённые раньше вернутся
++- При нехватке места или заряда обновление не начнётся
++- На экране обновления белая змейка вместо полосы загрузки. Видна со следующего обновления
 diff --git a/Makefile b/Makefile
-index bc29e47..44cf6f3 100644
+index bc29e47..e7a424a 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -178,6 +178,17 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050))
@@ -20,16 +30,7 @@ index bc29e47..44cf6f3 100644
  	# Netplay pre-launch wizard (run bare off PATH by netplay-prelaunch.sh and the
  	# DC/N64 netplay helpers);
  	# gated here, not with the other SYSTEM bin copies, because it is only built
-@@ -207,6 +218,8 @@ ifeq ($(PLATFORM), tg5040)
- 	cp -L ./workspace/all/minarch/build/$(PLATFORM)/liblz4.so.1 ./build/SYSTEM/$(PLATFORM)/lib/
- endif
- endif
-+	# NX Redux RU: each app's size (KB) for the update picker; lands in .system/components-size.tsv
-+	cd "./build/SYSTEM/$(PLATFORM)/paks/Tools" && for d in *.pak; do printf '%s\t%s\n' "$$d" "$$(du -sk "$$d" | cut -f1)"; done > ../../components-size.tsv
- 
- cores: # TODO: can't assume every platform will have the same stock cores (platform should be responsible for copy too)
- 	# stock cores
-@@ -277,6 +290,11 @@ cores: # TODO: can't assume every platform will have the same stock cores (platf
+@@ -277,6 +288,11 @@ cores: # TODO: can't assume every platform will have the same stock cores (platf
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/race.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/NGPC.pak/LICENSE-race.txt
  	cp ./workspace/$(PLATFORM)/cores/output/fbneo_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/FBN.pak
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/fbneo.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/FBN.pak/LICENSE-fbneo.txt
@@ -41,7 +42,7 @@ index bc29e47..44cf6f3 100644
  	cp ./workspace/$(PLATFORM)/cores/output/mednafen_supafaust_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/SUPA.pak
  	cp ./workspace/$(PLATFORM)/cores/output/licenses/mednafen_supafaust.txt ./build/SYSTEM/$(PLATFORM)/paks/Emus/SUPA.pak/LICENSE-mednafen_supafaust.txt
  	cp ./workspace/$(PLATFORM)/cores/output/mednafen_vb_libretro.so ./build/SYSTEM/$(PLATFORM)/paks/Emus/VB.pak
-@@ -546,8 +564,8 @@ package: tidy
+@@ -546,8 +562,8 @@ package: tidy
  		\
  		echo "  creating release zip"; \
  		cd ./build/BASE && zip -r ../../releases/$(RELEASE_NAME)-$$dev.zip \
@@ -548,10 +549,10 @@ index 0000000..21a0253
 +Working Russian channels added: %d	Добавлено рабочих русских каналов: {1}
 diff --git a/scripts/i18n/ru.tsv b/scripts/i18n/ru.tsv
 new file mode 100644
-index 0000000..9241df0
+index 0000000..c00a405
 --- /dev/null
 +++ b/scripts/i18n/ru.tsv
-@@ -0,0 +1,1529 @@
+@@ -0,0 +1,1527 @@
 +# NX Redux — Russian UI phrases. Format: English<TAB>Russian. \n = new line. Lines starting with # are comments.
 +# ===== Common words / values =====
 +On	Вкл
@@ -2078,8 +2079,6 @@ index 0000000..9241df0
 +close	закрыть
 +Vinyl	Винил
 +App Shortcuts	Ярлыки
-+Firmware apps	Приложения прошивки
-+Which apps the firmware keeps: switch off what you do not use to free space	Какие приложения оставить: выключите ненужные, чтобы освободить место
 +Duck Shop	Утиная лавка
 diff --git a/skeleton/BASE/Audiobooks/.keep b/skeleton/BASE/Audiobooks/.keep
 new file mode 100644
@@ -9444,32 +9443,6 @@ R!Vdrd002ovPDHLkV1ni08yWxr
 literal 0
 HcmV?d00001
 
-diff --git a/skeleton/SYSTEM/res/components.tsv b/skeleton/SYSTEM/res/components.tsv
-new file mode 100644
-index 0000000..5fabb92
---- /dev/null
-+++ b/skeleton/SYSTEM/res/components.tsv
-@@ -0,0 +1,20 @@
-+# NX Redux RU: the firmware's apps for the update picker (Settings → Updater / Firmware apps).
-+# id	required(1/0)	name ru	name en	what it is (ru)	what it is (en)	pak folders in .system/paks/Tools (comma)	shortcuts in Ярлыки (comma)
-+music	0	Музыка	Music	Библиотека, Аудиокниги, Винил, Чиптюн, Онлайн-радио, Подкасты	Library, audiobooks, vinyl, chiptune, online radio, podcasts	Music Player.pak	Аудиокниги,Онлайн-радио,Винил
-+video	0	Видео и Онлайн-ТВ	Video and Online TV	Видео с карты и телеканалы через интернет	Videos from the card and TV channels online	Media Player.pak	Онлайн-ТВ
-+reader	0	Читалка	Reader	Книги FB2, EPUB, TXT в стиле PocketBook	FB2, EPUB, TXT books	Reader.pak	Читалка
-+images	0	Фото	Image Viewer	Просмотр фото и картинок с карты	Photos and pictures from the card	Image Viewer.pak	
-+clock	0	Часы и темы	Clock and Themes	Часы на подставке, темы оформления	Desk clock, themes	Clock.pak,Themes.pak	
-+cardtools	0	Инструменты карты	Card tools	Проверка игр, Уборка карты, «Во что поиграть?», Порядок в папках, Шпаргалки, Подключение к ПК	Game Check, Card Cleanup, What to Play, Folder Tidy, Cheat Sheets, PC Connection	Game Check.pak,Card Cleanup.pak,What to Play.pak,Folder Tidy.pak,Cheat Sheets.pak,PC Connection.pak	
-+transfer	0	Передача файлов	File Transfer	Загрузка через браузер и LocalSend	Upload from a browser and LocalSend	File Transfer.pak	
-+shortcuts	0	Ярлыки	App Shortcuts	Свои приложения на главном экране	Your apps on the main screen	App Shortcuts.pak	
-+retroach	0	RetroAchievements	RetroAchievements	Достижения в играх	Achievements in games	RetroAchievements.pak	
-+tracker	0	Игровое время	Game Tracker	Сколько и во что вы играли	What and how long you played	Game Tracker.pak	
-+artwork	0	Обложки	Artwork Manager	Загрузка обложек для игр	Downloads game art	Artwork Manager.pak	
-+sync	0	Синхронизация	Device Sync	Сохранения между устройствами	Saves between devices	Device Sync.pak	
-+xtras	0	Дополнения	Xtras	Каталог дополнений автора NX Redux	Add-ons from the NX Redux author	Xtras.pak	
-+settings	1	Настройки	Settings	Нужны всегда: настройки и обновление	Always needed: settings and updates	Settings.pak	
-+handbook	1	Справочник	Handbook	Нужен всегда: помощь и «О прошивке»	Always needed: help and About	Handbook.pak	
-+files	1	Файлы	Files	Нужны всегда: работа с файлами	Always needed: files	Files.pak	
-+emusettings	1	Эмуляторы	Emulator Settings	Нужны всегда	Always needed	Emulator Settings.pak	
-+duckshop	1	Утиная лавка	Duck Shop	Нужна всегда: магазин приложений	Always needed: the apps shop	Duck Shop.pak	
 diff --git a/skeleton/SYSTEM/res/font-logo.ttf b/skeleton/SYSTEM/res/font-logo.ttf
 new file mode 100644
 index 0000000000000000000000000000000000000000..17679ef540b278d44a4c50d74670218e6254e169
@@ -155028,10 +155001,10 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-index 833c477..d7db45b 100755
+index 833c477..fc77e38 100755
 --- a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-@@ -41,6 +41,67 @@ mkdir -p "$CHEATS_PATH"
+@@ -41,6 +41,65 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
@@ -155054,29 +155027,27 @@ index 833c477..d7db45b 100755
 +	touch "$SHARED_USERDATA_PATH/.nx-applinks-2"
 +fi
 +
-+# NX Redux RU: firmware apps the user switched off (Settings → About → Firmware apps). An update
-+# unpacks every app again; they go away here, and their main-screen shortcuts stay hidden.
++# NX Redux RU: up to ru35 firmware apps could be switched off, which also hid their main-screen
++# shortcuts. That choice is gone: an update brings every app back, so show those shortcuts again, once.
 +NX_COMP_OFF="$SHARED_USERDATA_PATH/nx-components.txt"
-+NX_COMP_CAT="$SYSTEM_PATH/res/components.tsv"
-+if [ -f "$NX_COMP_OFF" ] && [ -f "$NX_COMP_CAT" ]; then
-+	grep '^off ' "$NX_COMP_OFF" | cut -c5- | while read -r id; do
-+		[ -n "$id" ] || continue
-+		line=$(awk -F '\t' -v id="$id" '$1 == id && $2 == "0" { print $7 "\t" $8; exit }' "$NX_COMP_CAT")
-+		[ -n "$line" ] || continue
-+		paks=$(printf '%s' "$line" | cut -f1)
-+		links=$(printf '%s' "$line" | cut -f2)
-+		OLDIFS=$IFS
-+		IFS=','
-+		for p in $paks; do
-+			case "$p" in */* | *..* | "") continue ;; esac
-+			[ -d "$SYSTEM_PATH/paks/Tools/$p" ] && rm -rf "${SYSTEM_PATH:?}/paks/Tools/${p:?}"
-+		done
-+		for l in $links; do
-+			f="$SDCARD_PATH/Ярлыки/$l.pak/pad.txt"
-+			[ -f "$f" ] && ! grep -q '^hidden' "$f" && echo hidden >> "$f"
-+		done
-+		IFS=$OLDIFS
++if [ -f "$NX_COMP_OFF" ]; then
++	for p in music:Аудиокниги music:Онлайн-радио music:Винил video:Онлайн-ТВ reader:Читалка; do
++		f="$SDCARD_PATH/Ярлыки/${p#*:}.pak/pad.txt"
++		grep -qx "off ${p%%:*}" "$NX_COMP_OFF" && [ -f "$f" ] && sed -i '/^hidden/d' "$f"
 +	done
++	rm -f "$NX_COMP_OFF"
++fi
++
++# NX Redux RU: the first start after an update: how long the reboot and unpacking took. Settings →
++# Updater estimates the next update from it. A clock that jumped gives no usable number.
++NX_TIMES="$SHARED_USERDATA_PATH/nx-update-times.txt"
++if [ -f "$NX_TIMES" ] && ! grep -q '^boot ' "$NX_TIMES"; then
++	NX_FROM=$(sed -n 's/^rebooted //p' "$NX_TIMES")
++	NX_TOOK=$(($(date +%s) - ${NX_FROM:-0}))
++	if [ "$NX_TOOK" -lt 20 ] || [ "$NX_TOOK" -gt 1800 ]; then
++		NX_TOOK=0
++	fi
++	echo "boot $NX_TOOK" >> "$NX_TIMES"
 +fi
 +
 +# NX Redux RU: the Duck Shop's quiet check, once a day: a minute after start (Wi-Fi has had time
@@ -155099,7 +155070,7 @@ index 833c477..d7db45b 100755
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Brick" ]; then
  	export DEVICE="brick"
-@@ -98,6 +159,52 @@ syslogd -S
+@@ -98,6 +157,52 @@ syslogd -S
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -155152,7 +155123,7 @@ index 833c477..d7db45b 100755
  
  # leds_off
  echo 0 > /sys/class/led_anim/max_scale
-@@ -320,6 +427,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -320,6 +425,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -159758,10 +159729,10 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-index 29b3b21..94a5f2a 100755
+index 29b3b21..9c53a0b 100755
 --- a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-@@ -36,6 +36,67 @@ mkdir -p "$CHEATS_PATH"
+@@ -36,6 +36,65 @@ mkdir -p "$CHEATS_PATH"
  mkdir -p "$USERDATA_PATH"
  mkdir -p "$SHARED_USERDATA_PATH/.minui"
  
@@ -159784,29 +159755,27 @@ index 29b3b21..94a5f2a 100755
 +	touch "$SHARED_USERDATA_PATH/.nx-applinks-2"
 +fi
 +
-+# NX Redux RU: firmware apps the user switched off (Settings → About → Firmware apps). An update
-+# unpacks every app again; they go away here, and their main-screen shortcuts stay hidden.
++# NX Redux RU: up to ru35 firmware apps could be switched off, which also hid their main-screen
++# shortcuts. That choice is gone: an update brings every app back, so show those shortcuts again, once.
 +NX_COMP_OFF="$SHARED_USERDATA_PATH/nx-components.txt"
-+NX_COMP_CAT="$SYSTEM_PATH/res/components.tsv"
-+if [ -f "$NX_COMP_OFF" ] && [ -f "$NX_COMP_CAT" ]; then
-+	grep '^off ' "$NX_COMP_OFF" | cut -c5- | while read -r id; do
-+		[ -n "$id" ] || continue
-+		line=$(awk -F '\t' -v id="$id" '$1 == id && $2 == "0" { print $7 "\t" $8; exit }' "$NX_COMP_CAT")
-+		[ -n "$line" ] || continue
-+		paks=$(printf '%s' "$line" | cut -f1)
-+		links=$(printf '%s' "$line" | cut -f2)
-+		OLDIFS=$IFS
-+		IFS=','
-+		for p in $paks; do
-+			case "$p" in */* | *..* | "") continue ;; esac
-+			[ -d "$SYSTEM_PATH/paks/Tools/$p" ] && rm -rf "${SYSTEM_PATH:?}/paks/Tools/${p:?}"
-+		done
-+		for l in $links; do
-+			f="$SDCARD_PATH/Ярлыки/$l.pak/pad.txt"
-+			[ -f "$f" ] && ! grep -q '^hidden' "$f" && echo hidden >> "$f"
-+		done
-+		IFS=$OLDIFS
++if [ -f "$NX_COMP_OFF" ]; then
++	for p in music:Аудиокниги music:Онлайн-радио music:Винил video:Онлайн-ТВ reader:Читалка; do
++		f="$SDCARD_PATH/Ярлыки/${p#*:}.pak/pad.txt"
++		grep -qx "off ${p%%:*}" "$NX_COMP_OFF" && [ -f "$f" ] && sed -i '/^hidden/d' "$f"
 +	done
++	rm -f "$NX_COMP_OFF"
++fi
++
++# NX Redux RU: the first start after an update: how long the reboot and unpacking took. Settings →
++# Updater estimates the next update from it. A clock that jumped gives no usable number.
++NX_TIMES="$SHARED_USERDATA_PATH/nx-update-times.txt"
++if [ -f "$NX_TIMES" ] && ! grep -q '^boot ' "$NX_TIMES"; then
++	NX_FROM=$(sed -n 's/^rebooted //p' "$NX_TIMES")
++	NX_TOOK=$(($(date +%s) - ${NX_FROM:-0}))
++	if [ "$NX_TOOK" -lt 20 ] || [ "$NX_TOOK" -gt 1800 ]; then
++		NX_TOOK=0
++	fi
++	echo "boot $NX_TOOK" >> "$NX_TIMES"
 +fi
 +
 +# NX Redux RU: the Duck Shop's quiet check, once a day: a minute after start (Wi-Fi has had time
@@ -159829,7 +159798,7 @@ index 29b3b21..94a5f2a 100755
  export TRIMUI_MODEL=`strings /usr/trimui/bin/MainUI | grep ^Trimui`
  if [ "$TRIMUI_MODEL" = "Trimui Smart Pro S" ]; then
  	export DEVICE="smartpros"
-@@ -59,6 +120,52 @@ echo 0 > /sys/class/motor/level
+@@ -59,6 +118,52 @@ echo 0 > /sys/class/motor/level
  export LD_LIBRARY_PATH=$SYSTEM_PATH/lib:$SHARED_SYSTEM_PATH/lib:/usr/trimui/lib:$LD_LIBRARY_PATH
  export PATH=$SYSTEM_PATH/bin:$SHARED_SYSTEM_PATH/bin:$PATH
  
@@ -159882,7 +159851,7 @@ index 29b3b21..94a5f2a 100755
  
  echo before leds `cat /proc/uptime` >> /tmp/nextui_boottime
  
-@@ -323,6 +430,7 @@ while [ -f $EXEC_PATH ]; do
+@@ -323,6 +428,7 @@ while [ -f $EXEC_PATH ]; do
  
  	if [ -f "/tmp/poweroff" ]; then
  		musicplayerctl.elf shutdown >/dev/null 2>&1 || true
@@ -168977,10 +168946,10 @@ index 0000000..dd988e5
 +#endif
 diff --git a/workspace/all/common/i18n_ru.inc b/workspace/all/common/i18n_ru.inc
 new file mode 100644
-index 0000000..68c8c35
+index 0000000..59cace7
 --- /dev/null
 +++ b/workspace/all/common/i18n_ru.inc
-@@ -0,0 +1,1667 @@
+@@ -0,0 +1,1665 @@
 +// Generated by scripts/i18n/gen-i18n.py — do not edit.
 +static const I18N_Pair ru_exact[] = {
 +	{" (pending sync)", " (ждёт отправки)"},
@@ -169453,7 +169422,6 @@ index 0000000..68c8c35
 +	{"Find more stations at: fmstream.org", "Больше станций: fmstream.org"},
 +	{"Finding art files...", "Поиск картинок..."},
 +	{"Finding cheats for your games...", "Ищу читы для ваших игр…"},
-+	{"Firmware apps", "Приложения прошивки"},
 +	{"Firmware version", "Версия прошивки"},
 +	{"Folder Tidy", "Порядок в папках"},
 +	{"Folder deleted", "Папка удалена"},
@@ -170425,7 +170393,6 @@ index 0000000..68c8c35
 +	{"Whether the Collections carousel runs across or down.", "Карусель коллекций идёт горизонтально или вертикально."},
 +	{"Whether the Consoles carousel runs across or down.", "Карусель консолей идёт горизонтально или вертикально."},
 +	{"Whether the Tools carousel runs across or down.", "Карусель приложений идёт горизонтально или вертикально."},
-+	{"Which apps the firmware keeps: switch off what you do not use to free space", "Какие приложения оставить: выключите ненужные, чтобы освободить место"},
 +	{"Which recently played games appear in the Game Switcher.", "Какие недавние игры показывать в переключателе игр."},
 +	{"Which side a vertical game list's stack sits on; its details take the other side.", "С какой стороны стоит вертикальный список; подробности — с другой."},
 +	{"White", "Белый"},
@@ -175135,10 +175102,10 @@ index 0000000..d4ab3f3
 +}
 diff --git a/workspace/all/handbook/hb_text.c b/workspace/all/handbook/hb_text.c
 new file mode 100644
-index 0000000..2c46288
+index 0000000..022fb90
 --- /dev/null
 +++ b/workspace/all/handbook/hb_text.c
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,272 @@
 +// Texts of the Handbook (NX Redux RU). Markup, one line each:
 +//   "# Heading"   a heading inside the page
 +//   "- text"      a bullet
@@ -175306,7 +175273,6 @@ index 0000000..2c46288
 +	"\n"
 +	"# Если что-то пошло не так\n"
 +	"- Игра не запускается — Приложения → Проверка игр покажет, не нужен ли BIOS и цел ли файл.\n"
-+	"- Ненужные приложения прошивки можно выключить: Настройки → О системе → Приложения прошивки (и при каждом обновлении).\n"
 +	"- Карта забита — Приложения → Уборка карты: там видно свободное место, файловую систему и на что ушло место, убирается мусор, пустые папки и повторы игр.\n"
 +	"- Игра не запускается — откройте Отчёты/Не запустились.txt: там видно, какое ядро её открывало и что оно ответило.\n"
 +	"- Лишние папки консолей в Roms — Справочник → вкладка «Консоли»: выключите ненужные (папка убирается, только если она пустая).\n"
@@ -185511,7 +185477,7 @@ index f8e44bd..191f461 100644
  	if (!f)
  		return;
 diff --git a/workspace/all/settings/Makefile b/workspace/all/settings/Makefile
-index ef7cbce..0ee0d50 100644
+index ef7cbce..5f5d107 100644
 --- a/workspace/all/settings/Makefile
 +++ b/workspace/all/settings/Makefile
 @@ -27,8 +27,8 @@ COMMON_PATH = ../common
@@ -185520,24 +185486,16 @@ index ef7cbce..0ee0d50 100644
  include ../common/ui/ui.mk
 -SOURCE = settings.c settings_menu.c settings_wifi.c settings_bt.c settings_led.c settings_developer.c settings_updater.c updater_url.c ssh_desc.c settings_input.c settings_clock.c settings_bootlogo.c settings_audio.c \
 -         $(COMMON_PATH)/utils.c $(COMMON_PATH)/api.c $(COMMON_PATH)/text_shape.c $(COMMON_PATH)/audio_manager.c \
-+SOURCE = settings.c settings_menu.c settings_wifi.c settings_bt.c settings_led.c settings_developer.c settings_updater.c settings_components.c updater_url.c ssh_desc.c settings_input.c settings_clock.c settings_bootlogo.c settings_audio.c \
++SOURCE = settings.c settings_menu.c settings_wifi.c settings_bt.c settings_led.c settings_developer.c settings_updater.c settings_update_pages.c updater_url.c ssh_desc.c settings_input.c settings_clock.c settings_bootlogo.c settings_audio.c \
 +         $(COMMON_PATH)/utils.c $(COMMON_PATH)/api.c $(COMMON_PATH)/text_shape.c $(COMMON_PATH)/i18n.c $(COMMON_PATH)/audio_manager.c \
           $(COMMON_PATH)/config.c $(COMMON_PATH)/scaler.c $(COMMON_PATH)/emu_shortcuts.c \
           $(UI_COMPONENT_SRCS) $(UI_DIR)/ui_list.c $(UI_LISTVIEW_SRCS) \
           $(UI_DIR)/ui_keyboard.c \
 diff --git a/workspace/all/settings/settings.c b/workspace/all/settings/settings.c
-index 55bc87c..e922f0b 100644
+index 55bc87c..82a2e55 100644
 --- a/workspace/all/settings/settings.c
 +++ b/workspace/all/settings/settings.c
-@@ -5,6 +5,7 @@
-  * Builds the full settings menu tree and runs the main loop.
-  */
- 
-+#include "settings_components.h"
- #include "msettings.h"
- #include "emu_shortcuts.h"
- #include "vib_levels.h"
-@@ -1407,7 +1408,7 @@ static void init_about_info(void) {
+@@ -1407,7 +1407,7 @@ static void init_about_info(void) {
  #define MAX_FN_ITEMS 20
  #define MAX_FNKEY_ITEMS 3
  #define MAX_NOTIFY_ITEMS 8
@@ -185546,30 +185504,7 @@ index 55bc87c..e922f0b 100644
  #define MAX_SIMPLE_MODE_ITEMS 2
  #define MAX_SHORTCUT_ITEMS (SHORTCUT_COUNT + 1)
  #define MAX_MAIN_ITEMS 18
-@@ -1421,6 +1422,12 @@ static SettingItem fnkey_items[MAX_FNKEY_ITEMS];
- static SettingItem shortcut_items[MAX_SHORTCUT_ITEMS];
- static SettingItem notify_items[MAX_NOTIFY_ITEMS];
- static SettingItem about_items[MAX_ABOUT_ITEMS];
-+// NX Redux RU: the firmware's apps with switches (settings_components.c)
-+static void open_components(void) {
-+	SettingsPage* page = settings_menu_current();
-+	if (page && page->screen)
-+		Components_pick(page->screen, NULL);
-+}
- static SettingItem simple_mode_items[MAX_SIMPLE_MODE_ITEMS];
- static SettingItem main_items[MAX_MAIN_ITEMS];
- 
-@@ -2398,6 +2405,9 @@ static void build_menu_tree(const DeviceInfo* dev) {
- 	about_items[idx++] = (SettingItem)ITEM_BUTTON_INIT(
- 		"Updater", "",
- 		updater_check_for_updates);
-+	about_items[idx++] = (SettingItem)ITEM_BUTTON_INIT(
-+		"Firmware apps", "Which apps the firmware keeps: switch off what you do not use to free space",
-+		open_components);
- 	init_page(&about_page, "Settings | About", about_items, idx, 0);
- 	about_page.on_show = updater_about_on_show;
- 	about_page.on_tick = updater_about_on_tick;
-@@ -2505,8 +2515,11 @@ static void build_menu_tree(const DeviceInfo* dev) {
+@@ -2505,8 +2505,11 @@ static void build_menu_tree(const DeviceInfo* dev) {
  // ============================================
  
  int main(int argc, char* argv[]) {
@@ -185583,7 +185518,7 @@ index 55bc87c..e922f0b 100644
  	SDL_Surface* screen = GFX_init(MODE_MAIN);
  	g_screen = screen;
  	UI_showSplashScreen(screen, "Settings");
-@@ -2545,6 +2558,8 @@ int main(int argc, char* argv[]) {
+@@ -2545,6 +2548,8 @@ int main(int argc, char* argv[]) {
  
  	settings_menu_init();
  	settings_menu_push(&main_page);
@@ -185592,224 +185527,49 @@ index 55bc87c..e922f0b 100644
  
  	bool quit = false;
  	bool dirty = true;
-diff --git a/workspace/all/settings/settings_components.c b/workspace/all/settings/settings_components.c
+diff --git a/workspace/all/settings/settings_menu.c b/workspace/all/settings/settings_menu.c
+index 3dd9144..d1a18a3 100644
+--- a/workspace/all/settings/settings_menu.c
++++ b/workspace/all/settings/settings_menu.c
+@@ -1,4 +1,5 @@
+ #include <stdio.h>
++#include "i18n.h"
+ #include <string.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+@@ -216,8 +217,8 @@ static void show_full_desc(const char* title, const char* desc) {
+ 	SDL_Surface* screen = menu_screen;
+ 	if (!screen || !desc)
+ 		return;
+-	char text[1024];
+-	snprintf(text, sizeof(text), "%s", desc);
++	char text[2048];
++	snprintf(text, sizeof(text), "%s", I18N_trs(desc));
+ 	int w = screen->w - SCALE1(PADDING * 2);
+ 	GFX_wrapText(font.small, text, w, 0);
+ 	PAD_reset();
+diff --git a/workspace/all/settings/settings_update_pages.c b/workspace/all/settings/settings_update_pages.c
 new file mode 100644
-index 0000000..fec0548
+index 0000000..d36e317
 --- /dev/null
-+++ b/workspace/all/settings/settings_components.c
-@@ -0,0 +1,463 @@
-+// NX Redux RU: choosing the firmware's apps, and the updater's pages in Graphite (see settings_components.h).
++++ b/workspace/all/settings/settings_update_pages.c
+@@ -0,0 +1,226 @@
++// NX Redux RU: the updater's full-screen pages in Graphite (see settings_update_pages.h).
 +#define _GNU_SOURCE
-+#include "settings_components.h"
-+#include <dirent.h>
-+#include <ftw.h>
++#include "settings_update_pages.h"
 +#include <stdio.h>
-+#include <stdlib.h>
 +#include <string.h>
-+#include <sys/stat.h>
 +#include <sys/statvfs.h>
-+#include <unistd.h>
 +#include "defines.h"
 +#include "api.h"
 +#include "i18n.h"
 +#include "ui/bento.h"
 +
-+#define COMP_CATALOG RES_PATH "/components.tsv"
-+#define COMP_CHOICE SHARED_USERDATA_PATH "/nx-components.txt"
-+#define COMP_SIZES SYSTEM_PATH "/components-size.tsv"
-+#define COMP_TOOLS PAKS_PATH "/Tools"
-+#define COMP_LINKS SDCARD_PATH "/Ярлыки"
-+#define COMP_MAX 40
++// Below this charge an update starts only with the charger connected.
++#define UPDATE_MIN_CHARGE 20
 +
 +static bool ru;
 +#define L(en, r) (ru ? (r) : (en))
-+
-+typedef struct {
-+	char id[24];
-+	bool required, on, installed;
-+	char name[64], desc[200];
-+	char paks[400];	 // comma separated
-+	char links[200]; // comma separated
-+	long long bytes; // installed size, else the size the release lists
-+} Comp;
-+static Comp comps[COMP_MAX];
-+static int ncomp;
-+
-+// ------------------------------------------------------------------ data
-+static long long du_total;
-+static int du_add(const char* p, const struct stat* st, int flag, struct FTW* f) {
-+	(void)p, (void)f;
-+	if (flag == FTW_F)
-+		du_total += st->st_size;
-+	return 0;
-+}
-+static long long dir_bytes(const char* dir) {
-+	du_total = 0;
-+	nftw(dir, du_add, 16, FTW_PHYS);
-+	return du_total;
-+}
-+
-+static long long listed_kb(const char* pak) {
-+	FILE* f = fopen(COMP_SIZES, "r");
-+	if (!f)
-+		return 0;
-+	char line[300];
-+	long long kb = 0;
-+	while (fgets(line, sizeof(line), f)) {
-+		char* tab = strchr(line, '\t');
-+		if (!tab)
-+			continue;
-+		*tab = 0;
-+		if (!strcmp(line, pak)) {
-+			kb = atoll(tab + 1);
-+			break;
-+		}
-+	}
-+	fclose(f);
-+	return kb;
-+}
-+
-+static bool is_off(const char* id) {
-+	FILE* f = fopen(COMP_CHOICE, "r");
-+	if (!f)
-+		return false;
-+	char line[64];
-+	bool off = false;
-+	while (fgets(line, sizeof(line), f)) {
-+		line[strcspn(line, "\r\n")] = 0;
-+		if (!strncmp(line, "off ", 4) && !strcmp(line + 4, id))
-+			off = true;
-+	}
-+	fclose(f);
-+	return off;
-+}
-+
-+static void load(void) {
-+	ncomp = 0;
-+	FILE* f = fopen(COMP_CATALOG, "r");
-+	if (!f)
-+		return;
-+	char line[1200];
-+	while (fgets(line, sizeof(line), f) && ncomp < COMP_MAX) {
-+		if (line[0] == '#' || line[0] == '\n')
-+			continue;
-+		line[strcspn(line, "\r\n")] = 0;
-+		char* fld[8] = {0};
-+		int n = 0;
-+		char* p = line;
-+		while (n < 8) {
-+			fld[n++] = p;
-+			char* t = strchr(p, '\t');
-+			if (!t)
-+				break;
-+			*t = 0;
-+			p = t + 1;
-+		}
-+		if (n < 7)
-+			continue;
-+		Comp* c = &comps[ncomp];
-+		memset(c, 0, sizeof(*c));
-+		snprintf(c->id, sizeof(c->id), "%s", fld[0]);
-+		c->required = fld[1][0] == '1';
-+		snprintf(c->name, sizeof(c->name), "%s", ru ? fld[2] : fld[3]);
-+		snprintf(c->desc, sizeof(c->desc), "%s", ru ? fld[4] : fld[5]);
-+		snprintf(c->paks, sizeof(c->paks), "%s", fld[6]);
-+		snprintf(c->links, sizeof(c->links), "%s", n > 7 ? fld[7] : "");
-+		c->on = c->required || !is_off(c->id);
-+		// installed when its first folder is there; size: on the card, else as listed for the release
-+		char buf[400];
-+		snprintf(buf, sizeof(buf), "%s", c->paks);
-+		bool first = true;
-+		for (char *save = NULL, *pk = strtok_r(buf, ",", &save); pk; pk = strtok_r(NULL, ",", &save)) {
-+			char dir[600];
-+			snprintf(dir, sizeof(dir), "%s/%s", COMP_TOOLS, pk);
-+			struct stat st;
-+			bool here = stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
-+			if (first)
-+				c->installed = here;
-+			first = false;
-+			c->bytes += here ? dir_bytes(dir) : listed_kb(pk) * 1024;
-+		}
-+		ncomp++;
-+	}
-+	fclose(f);
-+}
-+
-+static void save(void) {
-+	FILE* f = fopen(COMP_CHOICE, "w");
-+	if (!f)
-+		return;
-+	fputs("# NX Redux RU: firmware apps switched off (Settings). They are removed after every update.\n", f);
-+	for (int i = 0; i < ncomp; i++)
-+		if (!comps[i].on)
-+			fprintf(f, "off %s\n", comps[i].id);
-+	fclose(f);
-+}
-+
-+static int rm_one(const char* p, const struct stat* st, int flag, struct FTW* f) {
-+	(void)st, (void)flag, (void)f;
-+	return remove(p);
-+}
-+
-+// a shortcut on the main screen: hidden (its pad.txt gets "hidden"), or shown again
-+static void set_link_hidden(const char* name, bool hidden) {
-+	char p[600];
-+	snprintf(p, sizeof(p), "%s/%s.pak/pad.txt", COMP_LINKS, name);
-+	FILE* f = fopen(p, "r");
-+	char keep[2048] = "";
-+	size_t used = 0;
-+	bool was = false;
-+	if (f) {
-+		char line[256];
-+		while (fgets(line, sizeof(line), f)) {
-+			if (!strncmp(line, "hidden", 6)) {
-+				was = true;
-+				continue;
-+			}
-+			size_t l = strlen(line);
-+			if (used + l < sizeof(keep)) {
-+				memcpy(keep + used, line, l);
-+				used += l;
-+				keep[used] = 0;
-+			}
-+		}
-+		fclose(f);
-+	} else
-+		return; // no such shortcut
-+	if (was == hidden)
-+		return;
-+	f = fopen(p, "w");
-+	if (!f)
-+		return;
-+	fputs(keep, f);
-+	if (hidden)
-+		fputs("hidden\n", f);
-+	fclose(f);
-+}
-+
-+// apply: switched-off apps go away now; shortcuts follow the switches
-+static void apply(void) {
-+	for (int i = 0; i < ncomp; i++) {
-+		Comp* c = &comps[i];
-+		if (c->required)
-+			continue;
-+		char buf[400];
-+		snprintf(buf, sizeof(buf), "%s", c->links);
-+		for (char *save = NULL, *ln = strtok_r(buf, ",", &save); ln; ln = strtok_r(NULL, ",", &save))
-+			set_link_hidden(ln, !c->on);
-+		if (c->on)
-+			continue;
-+		snprintf(buf, sizeof(buf), "%s", c->paks);
-+		for (char *save = NULL, *pk = strtok_r(buf, ",", &save); pk; pk = strtok_r(NULL, ",", &save)) {
-+			if (!pk[0] || strchr(pk, '/') || strstr(pk, ".."))
-+				continue; // only a plain folder name inside Tools
-+			char dir[600];
-+			snprintf(dir, sizeof(dir), "%s/%s", COMP_TOOLS, pk);
-+			nftw(dir, rm_one, 16, FTW_DEPTH | FTW_PHYS);
-+		}
-+	}
-+	sync();
-+}
 +
 +static void fmt_size(long long b, char* out, int sz) {
 +	if (b >= 1024LL * 1024 * 1024)
@@ -185824,153 +185584,11 @@ index 0000000..fec0548
 +				*c = ',';
 +}
 +
-+static void card_space(long long* total, long long* avail) {
++static long long card_free(void) {
 +	struct statvfs v;
-+	*total = *avail = 0;
-+	if (statvfs(SDCARD_PATH, &v) == 0) {
-+		*total = (long long)v.f_blocks * v.f_frsize;
-+		*avail = (long long)v.f_bavail * v.f_frsize;
-+	}
++	return statvfs(SDCARD_PATH, &v) == 0 ? (long long)v.f_bavail * v.f_frsize : -1;
 +}
 +
-+// ------------------------------------------------------------------ the picker
-+static void draw_switch(SDL_Surface* d, int x, int y, bool on, bool locked, bool sel) {
-+	int w = BENTO_S(56), h = BENTO_S(30);
-+	SDL_Color track = locked ? (SDL_Color){70, 70, 80, 255} : on ? (sel ? BENTO_INK : BENTO_GREEN) : (SDL_Color){58, 58, 66, 255};
-+	Bento_rect(d, x, y, w, h, h / 2, track);
-+	int k = h - BENTO_S(6);
-+	SDL_Color knob = sel && on && !locked ? BENTO_GREEN : (SDL_Color){240, 240, 244, 255};
-+	Bento_rect(d, on ? x + w - k - BENTO_S(3) : x + BENTO_S(3), y + BENTO_S(3), k, k, k / 2, knob);
-+}
-+
-+bool Components_pick(SDL_Surface* screen, const char* update_tag) {
-+	ru = I18N_enabled() != 0;
-+	Bento_init(screen);
-+	load();
-+	if (!ncomp)
-+		return true; // no catalog: nothing to choose
-+	bool start[COMP_MAX];
-+	for (int i = 0; i < ncomp; i++)
-+		start[i] = comps[i].on;
-+	int sel = 0, top = 0;
-+	bool dirty = true, go = false;
-+	IndicatorType ind = INDICATOR_NONE;
-+	long long total, avail;
-+	card_space(&total, &avail);
-+	while (1) {
-+		GFX_startFrame();
-+		PAD_poll();
-+		PWR_update(&dirty, &ind, NULL, NULL);
-+		if (PAD_justPressed(BTN_B)) {
-+			go = false;
-+			break;
-+		}
-+		if (PAD_justRepeated(BTN_DOWN))
-+			sel = (sel + 1) % ncomp, dirty = true;
-+		else if (PAD_justRepeated(BTN_UP))
-+			sel = (sel + ncomp - 1) % ncomp, dirty = true;
-+		else if (PAD_justPressed(BTN_A) || PAD_justPressed(BTN_LEFT) || PAD_justPressed(BTN_RIGHT)) {
-+			if (!comps[sel].required) {
-+				comps[sel].on = PAD_justPressed(BTN_LEFT) ? false : PAD_justPressed(BTN_RIGHT) ? true : !comps[sel].on;
-+				dirty = true;
-+			}
-+		} else if (PAD_justPressed(BTN_Y)) { // everything on
-+			for (int i = 0; i < ncomp; i++)
-+				comps[i].on = true;
-+			dirty = true;
-+		} else if (PAD_justPressed(BTN_START)) {
-+			go = true;
-+			break;
-+		}
-+		if (!dirty) {
-+			GFX_sync();
-+			continue;
-+		}
-+		dirty = false;
-+		int W = screen->w, pad = BENTO_S(24), g = BENTO_S(14), y = Bento_top();
-+		char sub[160];
-+		if (update_tag)
-+			snprintf(sub, sizeof(sub), L("Before installing %s: which apps to have", "Перед установкой %s: какие приложения нужны"), update_tag);
-+		else
-+			snprintf(sub, sizeof(sub), "%s", L("Switch off what you do not use: it frees space", "Выключите ненужное — место освободится"));
-+		Bento_header(screen, L("Firmware apps", "Приложения прошивки"), sub);
-+		// summary: chosen size, free space after, what changes
-+		long long chosen = 0, freed = 0;
-+		int on_n = 0, back_n = 0;
-+		for (int i = 0; i < ncomp; i++) {
-+			if (comps[i].on)
-+				chosen += comps[i].bytes, on_n++;
-+			if (!comps[i].on && comps[i].installed)
-+				freed += comps[i].bytes;
-+			if (comps[i].on && !comps[i].installed)
-+				back_n++;
-+		}
-+		int sh = BENTO_S(96), sw = (W - pad * 2 - g * 2) / 3;
-+		char v1[32], v2[32], v3[32];
-+		fmt_size(chosen, v1, sizeof(v1));
-+		fmt_size(avail + freed, v2, sizeof(v2));
-+		snprintf(v3, sizeof(v3), "%d / %d", on_n, ncomp);
-+		Bento_stat(screen, pad, y, sw, sh, L("apps take", "займут приложения"), v1, BENTO_ACCENT, 40);
-+		Bento_stat(screen, pad + sw + g, y, sw, sh, L("free on the card", "свободно на карте"), v2, BENTO_GREEN, 40);
-+		Bento_stat(screen, pad + (sw + g) * 2, y, W - pad * 2 - (sw + g) * 2, sh, L("switched on", "включено"), v3, BENTO_TEXT, 40);
-+		// the list
-+		y += sh + g;
-+		int rh = BENTO_S(62), lh = Bento_bottom(screen) - BENTO_S(16) - y, rows = lh / rh;
-+		Bento_tile(screen, pad, y, W - pad * 2, lh);
-+		if (sel < top)
-+			top = sel;
-+		if (sel >= top + rows)
-+			top = sel - rows + 1;
-+		for (int r = 0; r < rows && top + r < ncomp; r++) {
-+			int i = top + r, ry = y + r * rh;
-+			Comp* c = &comps[i];
-+			bool on = i == sel;
-+			if (on)
-+				Bento_rect(screen, pad + BENTO_S(8), ry + BENTO_S(4), W - pad * 2 - BENTO_S(16), rh - BENTO_S(8), BENTO_S(16), BENTO_ACCENT);
-+			SDL_Color tc = on ? BENTO_INK : (c->on ? BENTO_TEXT : BENTO_DIM), sc = on ? BENTO_INK : BENTO_SOFT;
-+			int sx = W - pad - BENTO_S(28) - BENTO_S(56);
-+			Bento_text(screen, Bento_font(21), c->name, pad + BENTO_S(28), ry + BENTO_S(8), tc, 0);
-+			char line[260], sz[32];
-+			fmt_size(c->bytes, sz, sizeof(sz));
-+			const char* state = c->required ? L("always", "всегда")
-+							   : !c->installed && c->on ? L("comes back with the update", "вернётся с обновлением")
-+							   : !c->installed			 ? L("not installed", "не установлено")
-+							   : !c->on					 ? L("will be removed", "будет удалено")
-+														 : "";
-+			snprintf(line, sizeof(line), "%s%s%s", c->desc, state[0] ? "  ·  " : "", state);
-+			char cut[260];
-+			GFX_truncateText(Bento_font(15), line, cut, sizeof(cut), sx - pad - BENTO_S(28) - BENTO_S(110), 0);
-+			Bento_text(screen, Bento_font(15), cut, pad + BENTO_S(28), ry + BENTO_S(36), sc, 0);
-+			Bento_text(screen, Bento_font(18), c->bytes > 0 ? sz : "", sx - BENTO_S(16), ry + BENTO_S(20), sc, 2);
-+			draw_switch(screen, sx, ry + (rh - BENTO_S(30)) / 2, c->on, c->required, on);
-+		}
-+		if (update_tag)
-+			Bento_footer(screen, L("a:switch|y:all on|start:install|b:cancel", "a:вкл/выкл|y:включить всё|start:установить|b:отмена"));
-+		else
-+			Bento_footer(screen, L("a:switch|y:all on|start:apply|b:back", "a:вкл/выкл|y:включить всё|start:применить|b:назад"));
-+		GFX_flip(screen);
-+	}
-+	bool changed = false;
-+	for (int i = 0; i < ncomp; i++)
-+		changed |= start[i] != comps[i].on;
-+	if (go || (!update_tag && changed)) {
-+		save();
-+		if (!update_tag) { // from Settings: now (during an update, the boot after it does it)
-+			Updater_page(screen, L("Firmware apps", "Приложения прошивки"), L("Applying…", "Применяю…"), -1, NULL, false);
-+			apply();
-+			int back = 0;
-+			for (int i = 0; i < ncomp; i++)
-+				back += comps[i].on && !comps[i].installed;
-+			Updater_message(screen, L("Firmware apps", "Приложения прошивки"),
-+							back ? L("Done. Apps switched back on return with the next update.",
-+									 "Готово. Включённые обратно приложения вернутся со следующим обновлением.")
-+								 : L("Done", "Готово"));
-+		}
-+	}
-+	return update_tag ? go : true;
-+}
-+
-+// ------------------------------------------------------------------ updater pages
 +void Updater_page(SDL_Surface* screen, const char* title, const char* status, int pct, const char* detail, bool cancel) {
 +	ru = I18N_enabled() != 0;
 +	Bento_init(screen);
@@ -186002,120 +185620,204 @@ index 0000000..fec0548
 +	}
 +}
 +
-+int Updater_info(SDL_Surface* screen, const char* current, const char* tag, const char* notes) {
++// ------------------------------------------------------------------ the page before an update
++static void dot(SDL_Surface* d, int x, int y, SDL_Color c) {
++	Bento_rect(d, x, y, BENTO_S(8), BENTO_S(8), BENTO_S(4), c);
++}
++
++// a point of the right tile: a coloured dot, a title, soft wrapped text; returns the next y
++static int fact(SDL_Surface* d, int x, int y, int w, const char* title, const char* text, SDL_Color c) {
++	int in = BENTO_S(22);
++	dot(d, x, y + BENTO_S(9), c);
++	Bento_text(d, Bento_font(20), title, x + in, y, BENTO_TEXT, 0);
++	y += BENTO_S(28);
++	return y + Bento_wrap(d, Bento_font(17), text, x + in, y, w - in, BENTO_SOFT) + BENTO_S(14);
++}
++
++// The list of changes at (x, y), one bullet per line of `changes`; d NULL only measures. Bento_rect
++// writes its corners past the clip rectangle, so bullets that are not fully inside `clip` are left out.
++static int draw_changes(SDL_Surface* d, const char* changes, int x, int y, int w, const SDL_Rect* clip) {
++	char buf[3072];
++	snprintf(buf, sizeof(buf), "%s", changes);
++	int y0 = y, in = BENTO_S(22), gap = BENTO_S(12);
++	for (char *save = NULL, *ln = strtok_r(buf, "\n", &save); ln; ln = strtok_r(NULL, "\n", &save)) {
++		int by = y + BENTO_S(9);
++		if (d && by >= clip->y && by + BENTO_S(8) <= clip->y + clip->h)
++			dot(d, x, by, BENTO_ACCENT);
++		y += Bento_wrap(d, Bento_font(20), ln, x + in, y, w - in, BENTO_TEXT) + gap;
++	}
++	return y > y0 ? y - y0 - gap : 0;
++}
++
++bool Updater_confirm(SDL_Surface* screen, const UpdateInfo* info) {
 +	ru = I18N_enabled() != 0;
 +	Bento_init(screen);
-+	long long total, avail;
-+	card_space(&total, &avail);
-+	int scroll = 0;
++	int scroll = 0, max_scroll = 0, charging = 0, charge = 0;
++	long long avail = card_free();
++	Uint32 checked = SDL_GetTicks();
 +	bool dirty = true;
 +	IndicatorType ind = INDICATOR_NONE;
++	PLAT_getBatteryStatusFine(&charging, &charge);
 +	while (1) {
 +		GFX_startFrame();
 +		PAD_poll();
 +		PWR_update(&dirty, &ind, NULL, NULL);
++		// the charger may be connected while the page is open
++		if (SDL_GetTicks() - checked > 1000) {
++			int was_on = charging, was = charge;
++			PLAT_getBatteryStatusFine(&charging, &charge);
++			checked = SDL_GetTicks();
++			dirty |= was_on != charging || was != charge;
++		}
++		bool no_space = avail >= 0 && avail < info->need_bytes;
++		bool no_power = !charging && charge < UPDATE_MIN_CHARGE;
 +		if (PAD_justPressed(BTN_B))
-+			return 0;
-+		if (PAD_justPressed(BTN_A))
-+			return 1;
-+		if (PAD_justRepeated(BTN_DOWN))
-+			scroll++, dirty = true;
++			return false;
++		if (PAD_justPressed(BTN_A) && !no_space && !no_power)
++			return true;
++		if (PAD_justRepeated(BTN_DOWN) && scroll < max_scroll)
++			scroll += BENTO_S(40), dirty = true;
 +		if (PAD_justRepeated(BTN_UP) && scroll > 0)
-+			scroll--, dirty = true;
++			scroll -= BENTO_S(40), dirty = true;
++		if (scroll > max_scroll)
++			scroll = max_scroll;
++		if (scroll < 0)
++			scroll = 0;
 +		if (!dirty) {
 +			GFX_sync();
 +			continue;
 +		}
 +		dirty = false;
-+		int W = screen->w, pad = BENTO_S(24), g = BENTO_S(14), y = Bento_top();
-+		Bento_header(screen, L("Firmware update", "Обновление прошивки"), L("A new version is out", "Вышла новая версия"));
++
++		int W = screen->w, pad = BENTO_S(24), g = BENTO_S(14), in = BENTO_S(28);
++		int y = Bento_top(), bot = Bento_bottom(screen) - BENTO_S(16);
++		char line[300], v[48];
++		if (info->current && info->current[0])
++			snprintf(line, sizeof(line), "%s  →  %s", info->current, info->tag);
++		else
++			snprintf(line, sizeof(line), "%s", info->tag);
++		Bento_header(screen, L("Firmware update", "Обновление прошивки"), line);
++
++		// numbers
 +		int sh = BENTO_S(96), sw = (W - pad * 2 - g * 2) / 3;
-+		char fr[32];
-+		fmt_size(avail, fr, sizeof(fr));
-+		Bento_stat(screen, pad, y, sw, sh, L("installed", "установлено"), current && current[0] ? current : "?", BENTO_SOFT, 34);
-+		Bento_stat(screen, pad + sw + g, y, sw, sh, L("new", "новая"), tag, BENTO_ACCENT, 34);
-+		Bento_stat(screen, pad + (sw + g) * 2, y, W - pad * 2 - (sw + g) * 2, sh, L("free on the card", "свободно на карте"), fr,
-+				   BENTO_GREEN, 34);
++		snprintf(v, sizeof(v), "—");
++		if (info->bytes > 0)
++			fmt_size(info->bytes, v, sizeof(v));
++		Bento_stat(screen, pad, y, sw, sh, L("Download", "Скачать"), v, BENTO_TEXT, 36);
++		snprintf(v, sizeof(v), "—");
++		if (avail >= 0)
++			fmt_size(avail, v, sizeof(v));
++		Bento_stat(screen, pad + sw + g, y, sw, sh, L("Free on the card", "Свободно на карте"), v,
++				   no_space ? BENTO_AMBER : BENTO_TEXT, 36);
++		snprintf(v, sizeof(v), L("about %d\u00a0min", "около %d\u00a0мин"), (info->seconds + 59) / 60);
++		Bento_stat(screen, pad + (sw + g) * 2, y, W - pad * 2 - (sw + g) * 2, sh, L("Takes", "Займёт времени"), v, BENTO_TEXT, 36);
 +		y += sh + g;
-+		int h = Bento_bottom(screen) - BENTO_S(16) - y;
-+		Bento_tile(screen, pad, y, W - pad * 2, h);
-+		Bento_text(screen, Bento_font(18), L("What is new", "Что нового"), pad + BENTO_S(28), y + BENTO_S(18), BENTO_SOFT, 0);
-+		// notes, line by line, scrolled
-+		const char* text = notes && notes[0] ? notes
-+											 : L("The notes could not be loaded, the update can still be installed.",
-+												 "Описание не загрузилось, но обновление можно установить.");
-+		SDL_Rect clip = {pad + BENTO_S(20), y + BENTO_S(52), W - pad * 2 - BENTO_S(40), h - BENTO_S(66)};
-+		SDL_SetClipRect(screen, &clip);
-+		int ty = clip.y - scroll * BENTO_S(28);
-+		char buf[4096];
-+		snprintf(buf, sizeof(buf), "%s", text);
-+		for (char *save = NULL, *ln = strtok_r(buf, "\n", &save); ln; ln = strtok_r(NULL, "\n", &save)) {
-+			while (*ln == '#' || *ln == ' ')
-+				ln++; // markdown headings and list marks read as plain lines
-+			if (!*ln || !strcmp(ln, "\r"))
-+				continue;
-+			ty += Bento_wrap(screen, Bento_font(19), ln, clip.x + BENTO_S(8), ty, clip.w - BENTO_S(16), BENTO_TEXT) + BENTO_S(6);
-+		}
-+		SDL_SetClipRect(screen, NULL);
-+		Bento_footer(screen, L("a:next|dpad_updown:scroll|b:cancel", "a:дальше|dpad_updown:листать|b:отмена"));
++
++		// the firmware and what is new
++		int bh = BENTO_S(76), h = bot - bh - g - y;
++		int rw = BENTO_S(402), lw = W - pad * 2 - g - rw, rx = pad + lw + g;
++		Bento_tile(screen, pad, y, lw, h);
++		Bento_text(screen, Bento_font(24), L("NX Redux · Russian Edition+", "NX Redux · Русское издание+"), pad + in, y + BENTO_S(16),
++				   BENTO_TEXT, 0);
++		Bento_text(screen, Bento_font(17), L("Based on NX Redux 2.5.1", "Прошивка на русском, на основе NX Redux 2.5.1"), pad + in,
++				   y + BENTO_S(50), BENTO_SOFT, 0);
++		Bento_text(screen, Bento_font(18), L("What is new", "Что нового"), pad + in, y + BENTO_S(88), BENTO_SOFT, 0);
++		SDL_Rect clip = {pad + in, y + BENTO_S(122), lw - in * 2, h - BENTO_S(140)};
++		int textw = clip.w - BENTO_S(12);
++		max_scroll = 0;
++		if (info->changes && info->changes[0]) {
++			int total = draw_changes(NULL, info->changes, 0, 0, textw, NULL);
++			max_scroll = total > clip.h ? total - clip.h : 0;
++			SDL_SetClipRect(screen, &clip);
++			draw_changes(screen, info->changes, clip.x, clip.y - scroll, textw, &clip);
++			SDL_SetClipRect(screen, NULL);
++			if (max_scroll > 0) {
++				int kw = BENTO_S(6), kx = pad + lw - BENTO_S(20), kh = clip.h * clip.h / total;
++				Bento_rect(screen, kx, clip.y, kw, clip.h, kw / 2, BENTO_TILE2);
++				Bento_rect(screen, kx, clip.y + (clip.h - kh) * scroll / max_scroll, kw, kh, kw / 2, BENTO_DIM);
++			}
++		} else
++			Bento_wrap(screen, Bento_font(20),
++					   info->details_ok ? L("This release has no list of changes.", "В этом выпуске нет списка изменений.")
++										: L("The list of changes did not load. The update can still be installed.",
++											"Список изменений не загрузился. Обновить всё равно можно."),
++					   clip.x, clip.y, clip.w, BENTO_TEXT);
++
++		// what to know before it starts
++		int fx = rx + in, fw = rw - in * 2, fy = y + BENTO_S(54);
++		Bento_tile(screen, rx, y, rw, h);
++		Bento_text(screen, Bento_font(18), L("Good to know", "Важно знать"), fx, y + BENTO_S(18), BENTO_SOFT, 0);
++		fy = fact(screen, fx, fy, fw, L("Games and saves", "Игры и сохранения"), L("The update leaves them alone", "Обновление их не трогает"),
++				  BENTO_GREEN);
++		fy = fact(screen, fx, fy, fw, L("Duck Shop apps", "Приложения из Лавки"), L("They stay in place", "Останутся на месте"), BENTO_GREEN);
++		fy = fact(screen, fx, fy, fw, L("Backup", "Бэкап"),
++				  L("Saves and settings are copied to the «Бэкапы» folder", "Сохранения и настройки скопируются в папку «Бэкапы»"),
++				  BENTO_GREEN);
++		snprintf(line, sizeof(line), charging ? L("Charge %d%%, charging", "Заряд %d%%, заряжается") : L("Charge %d%%", "Заряд %d%%"), charge);
++		fact(screen, fx, fy, fw, line,
++			 no_power ? L("Too low for an update", "Мало для установки") : L("Enough for the update", "Хватит на установку"),
++			 no_power ? BENTO_AMBER : BENTO_GREEN);
++
++		// the action, or why it is not possible yet
++		y = bot - bh;
++		if (no_space || no_power) {
++			const char* fix = L("If the console switches off while installing, the firmware may not start",
++								"Если приставка выключится во время установки, прошивка может не запуститься");
++			if (no_space) {
++				fmt_size(info->need_bytes - avail, v, sizeof(v));
++				snprintf(line, sizeof(line), L("The card is short of %s", "Не хватает %s на карте"), v);
++				fix = L("Free some space with Card Cleanup and come back", "Удалите лишнее через «Уборку карты» и вернитесь сюда");
++			} else
++				snprintf(line, sizeof(line), "%s", L("Connect the charger", "Подключите зарядку"));
++			Bento_rect(screen, pad, y, W - pad * 2, bh, BENTO_S(24), BENTO_TILE2);
++			Bento_rect(screen, pad + in, y + BENTO_S(18), BENTO_S(6), bh - BENTO_S(36), BENTO_S(3), BENTO_AMBER);
++			Bento_text(screen, Bento_font(22), line, pad + in + BENTO_S(22), y + BENTO_S(12), BENTO_AMBER, 0);
++			Bento_text(screen, Bento_font(18), fix, pad + in + BENTO_S(22), y + BENTO_S(42), BENTO_TEXT, 0);
++		} else
++			Bento_button(screen, pad, y, W - pad * 2, bh, "a", L("Download and install", "Скачать и установить"), 1);
++		snprintf(line, sizeof(line), "%s%s", max_scroll > 0 ? L("dpad_updown:scroll|", "dpad_updown:листать|") : "", L("b:cancel", "b:отмена"));
++		Bento_footer(screen, line);
 +		GFX_flip(screen);
 +	}
 +}
-diff --git a/workspace/all/settings/settings_components.h b/workspace/all/settings/settings_components.h
+diff --git a/workspace/all/settings/settings_update_pages.h b/workspace/all/settings/settings_update_pages.h
 new file mode 100644
-index 0000000..43b7cc9
+index 0000000..218fd02
 --- /dev/null
-+++ b/workspace/all/settings/settings_components.h
-@@ -0,0 +1,19 @@
-+#ifndef SETTINGS_COMPONENTS_H
-+#define SETTINGS_COMPONENTS_H
-+// NX Redux RU: the firmware's apps, chosen with switches (Graphite).
-+// Catalog: RES_PATH/components.tsv. Choice: SHARED_USERDATA_PATH/nx-components.txt ("off <id>" lines).
-+// An app switched off is removed from .system/paks/Tools and its main-screen shortcuts are hidden; the
-+// boot script (MinUI.pak/launch.sh) removes it again after every update, which brings all apps back.
++++ b/workspace/all/settings/settings_update_pages.h
+@@ -0,0 +1,23 @@
++#ifndef SETTINGS_UPDATE_PAGES_H
++#define SETTINGS_UPDATE_PAGES_H
++// NX Redux RU: the updater's full-screen pages (Graphite).
 +#include <stdbool.h>
 +#include <SDL2/SDL.h>
 +
-+// The picker. `update_tag` set: the step before downloading that version ("A continue"); NULL: from
-+// Settings, switching off applies at once. Returns true to go on, false when B left it.
-+bool Components_pick(SDL_Surface* screen, const char* update_tag);
++typedef struct {
++	const char* current;	// installed tag
++	const char* tag;		// new tag
++	const char* changes;	// one change per line, "" when the release lists none
++	bool details_ok;		// false: the release's details could not be loaded
++	long long bytes;		// download size, 0 when unknown
++	int seconds;			// expected time for the whole update
++	long long need_bytes;	// free space the update needs
++} UpdateInfo;
 +
-+// Graphite pages for the updater
++// A progress or status page; pct < 0 hides the bar.
 +void Updater_page(SDL_Surface* screen, const char* title, const char* status, int pct, const char* detail, bool cancel);
 +void Updater_message(SDL_Surface* screen, const char* title, const char* message);
-+// The release: version, what is new, the card's free space. Returns 1 to install, 0 to cancel.
-+int Updater_info(SDL_Surface* screen, const char* current, const char* tag, const char* notes);
++// The page before an update: the release, its size, free space, time, what stays. Installing is
++// offered only with enough free space and charge. Returns true to install, false to cancel.
++bool Updater_confirm(SDL_Surface* screen, const UpdateInfo* info);
 +#endif
-diff --git a/workspace/all/settings/settings_menu.c b/workspace/all/settings/settings_menu.c
-index 3dd9144..d1a18a3 100644
---- a/workspace/all/settings/settings_menu.c
-+++ b/workspace/all/settings/settings_menu.c
-@@ -1,4 +1,5 @@
- #include <stdio.h>
-+#include "i18n.h"
- #include <string.h>
- #include <stdlib.h>
- #include <unistd.h>
-@@ -216,8 +217,8 @@ static void show_full_desc(const char* title, const char* desc) {
- 	SDL_Surface* screen = menu_screen;
- 	if (!screen || !desc)
- 		return;
--	char text[1024];
--	snprintf(text, sizeof(text), "%s", desc);
-+	char text[2048];
-+	snprintf(text, sizeof(text), "%s", I18N_trs(desc));
- 	int w = screen->w - SCALE1(PADDING * 2);
- 	GFX_wrapText(font.small, text, w, 0);
- 	PAD_reset();
 diff --git a/workspace/all/settings/settings_updater.c b/workspace/all/settings/settings_updater.c
-index 1d35ffc..ca00a56 100644
+index 1d35ffc..ad9d161 100644
 --- a/workspace/all/settings/settings_updater.c
 +++ b/workspace/all/settings/settings_updater.c
 @@ -15,6 +15,7 @@
  #include <string.h>
  #include <unistd.h>
  #include <pthread.h>
-+#include "settings_components.h"
++#include "settings_update_pages.h"
  #include "utils.h"
  #include <sys/wait.h>
  
@@ -186150,7 +185852,18 @@ index 1d35ffc..ca00a56 100644
  // Web endpoint that 302-redirects to /releases/tag/<TAG>; unlike
  // api.github.com it is not subject to the 60 req/hour per-IP rate limit.
  #define UPDATER_WEB_LATEST_URL \
-@@ -167,6 +179,50 @@ static int run_command(char* const argv[]) {
+@@ -81,7 +93,9 @@ static const char* get_asset_suffix(void) {
+ typedef struct {
+ 	char tag_name[128];
+ 	char download_url[512];
+-	char release_notes[2048];
++	char changes[3072];		  // what is new, one change per line ("" if not listed)
++	long long size;			  // download size in bytes (0 if unknown)
++	int details_ok;			  // the release info was loaded
+ 	char expected_sha256[80]; // hex SHA-256 from the asset "digest" ("" if none)
+ } ReleaseInfo;
+ 
+@@ -167,6 +181,50 @@ static int run_command(char* const argv[]) {
  	return -1;
  }
  
@@ -186201,7 +185914,7 @@ index 1d35ffc..ca00a56 100644
  // ============================================
  // Background auto-check thread
  // ============================================
-@@ -256,9 +312,63 @@ static void process_auto_check_result(void) {
+@@ -256,9 +314,63 @@ static void process_auto_check_result(void) {
  typedef struct {
  	volatile int done;
  	volatile int success;
@@ -186265,7 +185978,7 @@ index 1d35ffc..ca00a56 100644
  static void* extract_thread(void* arg) {
  	ExtractContext* ctx = (ExtractContext*)arg;
  
-@@ -269,15 +379,19 @@ static void* extract_thread(void* arg) {
+@@ -269,15 +381,19 @@ static void* extract_thread(void* arg) {
  	// so that part only adds what is missing (-aos). The system parts -
  	// MinUI.zip, the pakz, the stock-launcher shim and the shader sources -
  	// are always replaced (-aoa) in a second pass.
@@ -186289,11 +186002,11 @@ index 1d35ffc..ca00a56 100644
  	if (ret != 0) {
  		// Don't leave the zip in the card root: a retry downloads it again,
  		// and Windows Explorer prompts for a "multi-volume set" on a bad zip.
-@@ -309,46 +423,24 @@ static WgetDownloadJob dl_ctx;
+@@ -309,46 +425,24 @@ static WgetDownloadJob dl_ctx;
  // Full-screen update page helpers
  // ============================================
  
-+// NX Redux RU: the update's pages are Graphite (settings_components.c)
++// NX Redux RU: the update's pages are Graphite (settings_update_pages.c)
  static void render_update_page(SDL_Surface* screen, const char* title,
  							   const char* status, int progress_pct,
  							   const char* speed_str, const char* eta_str,
@@ -186346,14 +186059,37 @@ index 1d35ffc..ca00a56 100644
  }
  
  // ============================================
-@@ -472,51 +564,12 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -448,10 +542,9 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
+ 			updater_find_zip_asset_url(data, get_asset_suffix(), api.download_url,
+ 									   sizeof(api.download_url),
+ 									   api.expected_sha256, sizeof(api.expected_sha256))) {
+-			char body[4096] = "";
+-			json_extract_string(data, "body", body, sizeof(body));
+-			updater_extract_first_paragraph(body, api.release_notes,
+-											sizeof(api.release_notes));
++			updater_extract_changes(data, api.changes, sizeof(api.changes));
++			api.size = updater_find_zip_asset_size(data, get_asset_suffix());
++			api.details_ok = 1;
+ 			*release = api;
+ 			free(data);
+ 			return 1;
+@@ -462,7 +555,9 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
+ 	// API unavailable (rate limited) or unparsable: derive the asset URL
+ 	// from the tag. Assets are named NXRedux-<tag>-<suffix> from the
+ 	// first release that ships this updater.
+-	release->release_notes[0] = '\0';
++	release->changes[0] = '\0';
++	release->size = 0;
++	release->details_ok = 0;
+ 	release->expected_sha256[0] = '\0';
+ 	if (updater_build_fallback_url(UPDATER_REPO_OWNER, UPDATER_REPO_NAME,
+ 								   release->tag_name, get_device_name(),
+@@ -472,51 +567,60 @@ static int fetch_release_details(SDL_Surface* screen, ReleaseInfo* release) {
  	return 1;
  }
  
 -// Show update info (version + release notes) with A to confirm, B to cancel.
-+// Show update info (version, what is new, free space) with A to go on, then the firmware apps to
-+// install (NX Redux RU); B cancels either.
- static int show_update_info(SDL_Surface* screen, ReleaseInfo* release) {
+-static int show_update_info(SDL_Surface* screen, ReleaseInfo* release) {
 -	while (1) {
 -		GFX_startFrame();
 -		PAD_poll();
@@ -186369,15 +186105,44 @@ index 1d35ffc..ca00a56 100644
 -
 -		int bar_h = BAR_HEIGHT;
 -		int y = bar_h + SCALE1(PADDING * 2);
--
++// ============================================
++// How long an update takes
++// ============================================
+ 
 -		SDL_Surface* tag_surf = GFX_renderText(font.large, release->tag_name, COLOR_WHITE);
 -		if (tag_surf) {
 -			SDL_BlitSurface(tag_surf, NULL, screen,
 -							&(SDL_Rect){(screen->w - tag_surf->w) / 2, y});
 -			y += tag_surf->h + SCALE1(PADDING);
 -			SDL_FreeSurface(tag_surf);
--		}
--
++// NX Redux RU: every update leaves its timings here, and the next one is estimated from them:
++//   speed <bytes/s>, install <s> (check, backup, unpacking), rebooted <epoch>, boot <s>
++// "boot" is added by MinUI.pak/launch.sh: from the reboot to the first start of the new system.
++#define TIMES_PATH SHARED_USERDATA_PATH "/nx-update-times.txt"
++// Until then: a modest Wi-Fi, and guesses for the two unpacking steps.
++#define GUESS_SPEED (1536 * 1024)
++#define GUESS_INSTALL 90
++#define GUESS_BOOT 150
++#define GUESS_SIZE (300LL * 1024 * 1024)
++
++static int estimate_seconds(long long size) {
++	long long speed = GUESS_SPEED, install = GUESS_INSTALL, boot = GUESS_BOOT, v;
++	FILE* f = fopen(TIMES_PATH, "r");
++	if (f) {
++		char line[64];
++		while (fgets(line, sizeof(line), f)) {
++			if (sscanf(line, "speed %lld", &v) == 1 && v >= 10 * 1024)
++				speed = v;
++			else if (sscanf(line, "install %lld", &v) == 1 && v > 0 && v < 3600)
++				install = v;
++			else if (sscanf(line, "boot %lld", &v) == 1 && v > 0 && v < 3600)
++				boot = v;
+ 		}
++		fclose(f);
++	}
++	return (int)((size > 0 ? size : GUESS_SIZE) / speed + install + boot);
++}
+ 
 -		{
 -			int max_w = screen->w - SCALE1(PADDING * 4);
 -			char notes_copy[2048];
@@ -186394,16 +186159,42 @@ index 1d35ffc..ca00a56 100644
 -			GFX_blitWrappedText(font.small, notes_copy, max_w, max_lines,
 -								COLOR_GRAY, screen, y);
 -		}
--
++static void save_times(long long speed, long long install) {
++	FILE* f = fopen(TIMES_PATH, "w");
++	if (!f)
++		return;
++	fprintf(f, "speed %lld\ninstall %lld\nrebooted %lld\n", speed, install, (long long)time(NULL));
++	fclose(f);
++	sync();
++}
+ 
 -		GFX_flip(screen);
 -	}
-+	if (!Updater_info(screen, current_tag_cache, release->tag_name, release->release_notes))
-+		return 0;
-+	return Components_pick(screen, release->tag_name) ? 1 : 0;
++// The page before the update; 1 to install, 0 when cancelled.
++static int show_update_info(SDL_Surface* screen, ReleaseInfo* release) {
++	unlink(DOWNLOAD_PATH); // a stale partial download is not counted against the free space
++	UpdateInfo info = {
++		.current = current_tag_cache,
++		.tag = release->tag_name,
++		.changes = release->changes,
++		.details_ok = release->details_ok != 0,
++		.bytes = release->size,
++		.seconds = estimate_seconds(release->size),
++		.need_bytes = UPDATE_MIN_FREE_MB * 1024LL * 1024,
++	};
++	return Updater_confirm(screen, &info) ? 1 : 0;
  }
  
  // Compute the SHA-256 of a file as a lowercase hex string, using the device's
-@@ -626,10 +679,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -595,6 +699,7 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+ 	// --- Download phase ---
+ 	unlink(DOWNLOAD_PATH);
+ 
++	Uint32 dl_start = SDL_GetTicks();
+ 	// Start download in background thread via wget_download_file
+ 	if (!wget_job_start(&dl_ctx, release->download_url, DOWNLOAD_PATH, 0)) {
+ 		PWR_enableSleep();
+@@ -626,10 +731,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  		int eta_sec = dl_ctx.eta;
  
  		char dl_status[256];
@@ -186418,8 +186209,14 @@ index 1d35ffc..ca00a56 100644
  
  		char speed_str[32] = "";
  		char eta_str[32] = "";
-@@ -668,7 +723,9 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -666,9 +773,15 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+ 		return;
+ 	}
  
++	struct stat dl_st;
++	Uint32 dl_ms = SDL_GetTicks() - dl_start, install_start = SDL_GetTicks();
++	long long dl_speed = stat(DOWNLOAD_PATH, &dl_st) == 0 && dl_ms > 0 ? (long long)dl_st.st_size * 1000 / dl_ms : 0;
++
  	// --- Verify integrity before extracting over the system partition ---
  	{
 -		render_update_page(screen, "Verifying Update", "Checking download...", -1, NULL, NULL, 0);
@@ -186429,7 +186226,7 @@ index 1d35ffc..ca00a56 100644
  		int vr = verify_update_hash(DOWNLOAD_PATH, release->expected_sha256);
  		if (vr < 0) { // -1 = mismatch (corrupted download); 0 = nothing to check
  			unlink(DOWNLOAD_PATH);
-@@ -693,8 +750,16 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -693,8 +806,16 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  	while (!ex.done) {
  		GFX_startFrame();
  		PAD_poll();
@@ -186448,7 +186245,7 @@ index 1d35ffc..ca00a56 100644
  	}
  	__sync_synchronize();
  	pthread_join(tid, NULL);
-@@ -709,9 +774,12 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
+@@ -709,9 +830,13 @@ static void do_install(SDL_Surface* screen, ReleaseInfo* release) {
  	// --- Reboot ---
  	PWR_enableSleep();
  	PWR_enableAutosleep();
@@ -186461,18 +186258,251 @@ index 1d35ffc..ca00a56 100644
 +		render_update_page(screen, "Update Complete", st, 100, NULL, NULL, 0);
 +		sleep(1);
 +	}
++	save_times(dl_speed, (SDL_GetTicks() - install_start) / 1000);
  	system("reboot");
  }
  
+diff --git a/workspace/all/settings/tests/test_updater_url.c b/workspace/all/settings/tests/test_updater_url.c
+index f5c5601..78e929f 100644
+--- a/workspace/all/settings/tests/test_updater_url.c
++++ b/workspace/all/settings/tests/test_updater_url.c
+@@ -185,6 +185,33 @@ int main(void) {
+ 	assert(strcmp(notes, "") == 0);
+ 	updater_extract_first_paragraph(NULL, notes, sizeof(notes));
+ 
++	// --- updater_find_zip_asset_size ---
++
++	static const char sized[] =
++		"{\"assets\":[{\"name\":\"a-brickpro.zip\",\"uploader\":{\"id\":1},\"size\":289406976,\"digest\":\"sha256:aa\","
++		"\"browser_download_url\":\"https://x/a-brickpro.zip\"},"
++		"{\"name\":\"a-brick.zip\",\"uploader\":{\"id\":1},\"browser_download_url\":\"https://x/a-brick.zip\"}]}";
++	assert(updater_find_zip_asset_size(sized, "brickpro.zip") == 289406976LL);
++	assert(updater_find_zip_asset_size(sized, "brick.zip") == 0); // not the neighbour's size
++	assert(updater_find_zip_asset_size(sized, "smartpro.zip") == 0);
++	assert(updater_find_zip_asset_size(NULL, "brick.zip") == 0);
++
++	// --- updater_extract_changes ---
++
++	char ch[256];
++	updater_extract_changes("{\"body\": \"**NX** — сборка\\r\\n\\r\\n**Что нового:**\\r\\n\\r\\n- **Окно** \\\"Графит\\\"\\r\\n"
++							"* Вес \\u003c 1\\u00a0ГБ\\r\\n\\r\\n**Установка:** текст\\n- не это\"}",
++							ch, sizeof(ch));
++	assert(strcmp(ch, "Окно \"Графит\"\nВес < 1\u00a0ГБ") == 0);
++	updater_extract_changes("{\"body\":\"## Что нового\\n- one\\n- two\"}", ch, 6);
++	assert(strcmp(ch, "one") == 0); // whole lines only
++	updater_extract_changes("{\"body\":\"Старый текст\\n- пункт\"}", ch, sizeof(ch));
++	assert(strcmp(ch, "") == 0);
++	updater_extract_changes("{\"body\":null}", ch, sizeof(ch));
++	assert(strcmp(ch, "") == 0);
++	updater_extract_changes(NULL, ch, sizeof(ch));
++	assert(strcmp(ch, "") == 0);
++
+ 	printf("test_updater_url: all tests passed\n");
+ 	return 0;
+ }
+diff --git a/workspace/all/settings/updater_url.c b/workspace/all/settings/updater_url.c
+index e38130e..1cd260a 100644
+--- a/workspace/all/settings/updater_url.c
++++ b/workspace/all/settings/updater_url.c
+@@ -1,6 +1,7 @@
+ #include "updater_url.h"
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
+ #include <ctype.h>
+@@ -186,3 +187,112 @@ void updater_extract_first_paragraph(const char* body, char* out, size_t out_siz
+ 	while (j > 0 && (out[j - 1] == ' ' || out[j - 1] == '\n' || out[j - 1] == '\r'))
+ 		out[--j] = '\0';
+ }
++
++long long updater_find_zip_asset_size(const char* json, const char* asset_suffix) {
++	char url[512], needle[520];
++	if (!updater_find_zip_asset_url(json, asset_suffix, url, sizeof(url), NULL, 0))
++		return 0;
++	snprintf(needle, sizeof(needle), "%s\"", url);
++	const char* assets = strstr(json, "\"assets\"");
++	const char* pos = strstr(assets, needle);
++	// "size" stands before the URL in the same asset object
++	for (const char* q = pos; q && q > assets && *q != '}'; q--)
++		if (strncmp(q, "\"size\"", 6) == 0) {
++			q += 6;
++			while (*q == ' ' || *q == ':')
++				q++;
++			long long size = atoll(q);
++			return size > 0 ? size : 0;
++		}
++	return 0;
++}
++
++// One character of a JSON string at *p as UTF-8 into c; returns its length, 0 at the end of the string.
++static int json_char(const char** p, char c[4]) {
++	const char* s = *p;
++	if (!*s || *s == '"')
++		return 0;
++	if (*s != '\\') {
++		c[0] = *s;
++		*p = s + 1;
++		return 1;
++	}
++	s++;
++	if (!*s)
++		return 0;
++	unsigned u;
++	if (*s == 'u' && sscanf(s + 1, "%4x", &u) == 1 && strspn(s + 1, "0123456789abcdefABCDEF") >= 4) {
++		*p = s + 5;
++		if (u < 0x80) {
++			c[0] = (char)u;
++			return 1;
++		}
++		if (u < 0x800) {
++			c[0] = (char)(0xC0 | u >> 6);
++			c[1] = (char)(0x80 | (u & 63));
++			return 2;
++		}
++		c[0] = (char)(0xE0 | u >> 12);
++		c[1] = (char)(0x80 | (u >> 6 & 63));
++		c[2] = (char)(0x80 | (u & 63));
++		return 3;
++	}
++	c[0] = *s == 'n' ? '\n' : *s == 'r' ? '\r' : *s == 't' ? ' ' : *s;
++	*p = s + 1;
++	return 1;
++}
++
++void updater_extract_changes(const char* json, char* out, size_t out_size) {
++	if (!out || out_size == 0)
++		return;
++	out[0] = '\0';
++	const char* p = json ? strstr(json, "\"body\"") : NULL;
++	if (!p)
++		return;
++	p += 6;
++	while (*p == ' ' || *p == ':')
++		p++;
++	if (*p++ != '"')
++		return;
++
++	size_t used = 0;
++	int in_list = 0, more = 1;
++	while (more) {
++		char line[512], c[4];
++		size_t n = 0;
++		int len;
++		while ((len = json_char(&p, c)) > 0 && c[0] != '\n') {
++			if (c[0] == '\r' || c[0] == '`' || (c[0] == '*' && n > 0))
++				continue; // Markdown marks; a leading '*' may be a bullet
++			if (n + (size_t)len < sizeof(line)) {
++				memcpy(line + n, c, (size_t)len);
++				n += (size_t)len;
++			}
++		}
++		more = len > 0;
++		while (n > 0 && line[n - 1] == ' ')
++			n--;
++		line[n] = '\0';
++		char* t = line;
++		while (*t == ' ')
++			t++;
++		int bullet = (t[0] == '-' || t[0] == '*') && t[1] == ' ';
++		if (!in_list) {
++			t += strspn(t, "#* ");
++			in_list = strncmp(t, "Что нового", strlen("Что нового")) == 0;
++			continue;
++		}
++		if (!*t)
++			continue;
++		if (!bullet)
++			break;
++		t += strspn(t, "-* ");
++		size_t l = strlen(t);
++		if (used + l + 2 > out_size)
++			break;
++		if (used)
++			out[used++] = '\n';
++		memcpy(out + used, t, l + 1);
++		used += l;
++	}
++}
+diff --git a/workspace/all/settings/updater_url.h b/workspace/all/settings/updater_url.h
+index 218f8fb..9db1a78 100644
+--- a/workspace/all/settings/updater_url.h
++++ b/workspace/all/settings/updater_url.h
+@@ -56,6 +56,13 @@ const char* updater_find_zip_asset_url(const char* json, const char* asset_suffi
+  * "\n\r\n" ends the paragraph, '#' heading markers are dropped and
+  * trailing whitespace is trimmed.
+  */
++// The size in bytes of the asset whose name ends in "-<asset_suffix>", 0 when the release JSON does not tell.
++long long updater_find_zip_asset_size(const char* json, const char* asset_suffix);
++
++// The list of changes from a release's raw JSON: the "- " lines under the "Что нового" heading of
++// "body", unescaped, without Markdown marks, one per line. Only whole lines are kept when `out` is short.
++void updater_extract_changes(const char* json, char* out, size_t out_size);
++
+ void updater_extract_first_paragraph(const char* body, char* out, size_t out_size);
+ 
+ #endif // UPDATER_URL_H
 diff --git a/workspace/all/show2/show2.cpp b/workspace/all/show2/show2.cpp
-index 9537c8d..127c147 100644
+index 9537c8d..1b6aeed 100644
 --- a/workspace/all/show2/show2.cpp
 +++ b/workspace/all/show2/show2.cpp
-@@ -86,6 +86,15 @@ private:
+@@ -20,6 +20,8 @@
+  *   --timeout=N             auto-close after N seconds (0 = never)
+  *   --logoheight=N          scale the logo to N px tall (0 = no scaling)
+  *   --fontsize=N            font size in px (default 24)
++ *   --snake                 daemon mode: a snake crawls around the logo instead of the
++ *                           status line and the bar (see snake.h); only ERROR: shows text
+  *
+  * Daemon mode FIFO commands (/tmp/show2.fifo):
+  *   TEXT:message
+@@ -28,9 +30,12 @@
+  *   FONTCOLOR:0xRRGGBB
+  *   TEXTY:80
+  *   PROGRESSY:90
++ *   ERROR:title|hint       (--snake) freeze the snake and show the message
++ *   SNAKE                  (--snake) drop the message, the snake crawls on
+  *   QUIT
+  */
+ 
++#include <algorithm>
+ #include <iostream>
+ #include <string>
+ #include <map>
+@@ -40,6 +45,7 @@
+ #include <climits>
+ #include <unistd.h>
+ #include <fcntl.h>
++#include <sys/resource.h>
+ #include <sys/stat.h>
+ #include <pthread.h>
+ #include <signal.h>
+@@ -51,6 +57,7 @@
+ #include <SDL2/SDL_ttf.h>
+ 
+ #include "embedded_font_rounded.h"
++#include "snake.h"
+ 
+ constexpr const char* FIFO_PATH = "/tmp/show2.fifo";
+ constexpr int PROGRESS_BAR_HEIGHT = 10;
+@@ -77,6 +84,7 @@ struct Config {
+     int timeout_seconds = 0;  // Auto-close timeout (0 = no timeout)
+     int logo_height = 0;      // Scale logo to this height (0 = no scaling)
+     int font_size = 24;       // Font size in pixels
++    bool snake = false;       // Snake instead of the text and the bar
+ };
+ 
+ class ShowApp {
+@@ -86,6 +94,20 @@ private:
      SDL_Surface* logo = nullptr;
      SDL_Surface* scaled_logo = nullptr;
      TTF_Font* font = nullptr;
 +    TTF_Font* cyr_font = nullptr;
++    TTF_Font* hint_font = nullptr;    // snake mode: second line of an error
++    void* cyr_data = nullptr;
++    SDL_Surface* board = nullptr;     // snake mode: what snake.h paints into
++    std::string error_title, error_hint;
++    bool error_changed = false;
 +
 +    TTF_Font* pickFont(const std::string& t) {
 +        if (cyr_font)
@@ -186484,17 +186514,149 @@ index 9537c8d..127c147 100644
      Config config;
      uint32_t bg_color_sdl = 0;
      SDL_Color font_color;
-@@ -193,6 +202,9 @@ public:
+@@ -182,6 +204,11 @@ public:
+             std::cerr << "Image not found: " << config.image_path << std::endl;
+         }
+ 
++        if (config.snake && !initSnake()) {
++            std::cerr << "No room for the snake, showing the bar" << std::endl;
++            config.snake = false;
++        }
++
+         // Initialize font
+         if (TTF_Init() < 0) {
+             std::cerr << "TTF_Init failed: " << TTF_GetError() << std::endl;
+@@ -193,6 +220,9 @@ public:
                  if (!font) {
                      std::cerr << "Failed to load embedded font: " << TTF_GetError() << std::endl;
                  }
 +                // NX Redux RU: the embedded font has no Cyrillic; Russian
 +                // status lines use the system Cyrillic fallback when present.
-+                cyr_font = TTF_OpenFont("/mnt/SDCARD/.system/res/font1-cyrillic.ttf", config.font_size);
++                openCyrillic();
              } else {
                  std::cerr << "Failed to create RWops for embedded font" << std::endl;
              }
-@@ -406,7 +418,7 @@ private:
+@@ -278,6 +308,8 @@ private:
+ 
+         pthread_create(&fifo_thread_handle, nullptr, fifoThreadEntry, this);
+ 
++        if (config.snake)
++            runSnakeLoop();
+         while (running) {
+             render();
+             SDL_Delay(1000 / FPS);
+@@ -287,6 +319,91 @@ private:
+         unlink(FIFO_PATH);
+     }
+ 
++    // Fonts are read into memory: an update replaces the file while we run,
++    // and the card's filesystem may refuse to replace a file that is open.
++    // The copy next to show2.elf serves a first install (no .system yet).
++    void openCyrillic() {
++        size_t size = 0;
++        cyr_data = SDL_LoadFile("/mnt/SDCARD/.system/res/font1-cyrillic.ttf", &size);
++        if (!cyr_data)
++            cyr_data = SDL_LoadFile("font1-cyrillic.ttf", &size);
++        if (!cyr_data)
++            return;
++        cyr_font = TTF_OpenFontRW(SDL_RWFromConstMem(cyr_data, (int)size), 1, config.font_size);
++        if (config.snake)
++            hint_font = TTF_OpenFontRW(SDL_RWFromConstMem(cyr_data, (int)size), 1, config.font_size * 3 / 4);
++    }
++
++    // The board is one static object: about 40 KB, no allocations while running
++    static SnakeGame& snake() {
++        static SnakeGame game;
++        return game;
++    }
++
++    bool initSnake() {
++        board = SDL_CreateRGBSurfaceWithFormat(0, screen->w, screen->h, 32, SDL_PIXELFORMAT_ARGB8888);
++        if (!board)
++            return false;
++        SDL_SetSurfaceBlendMode(board, SDL_BLENDMODE_NONE);
++        uint32_t seed = (uint32_t)SDL_GetPerformanceCounter();
++        return snake().init(screen->w, screen->h, logo ? logo->w : 0, logo ? logo->h : 0, seed);
++    }
++
++    void runSnakeLoop() {
++        // The update itself always goes first; a late snake is fine
++        setpriority(PRIO_PROCESS, 0, 10);
++        while (running) {
++            pthread_mutex_lock(&mutex);
++            bool failed = !error_title.empty();
++            if (!failed) {
++                snake().step();
++                error_changed = true; // a later ERROR: must repaint
++            }
++            if (error_changed) {
++                renderSnake(failed);
++                if (failed)
++                    error_changed = false;
++            }
++            pthread_mutex_unlock(&mutex);
++            SDL_Delay(SnakeGame::STEP_MS);
++        }
++    }
++
++    void renderSnake(bool failed) {
++        snake().draw((uint32_t*)board->pixels, board->pitch / 4, failed);
++        SDL_BlitSurface(board, nullptr, screen, nullptr);
++        if (logo) {
++            SDL_Rect dst = {(screen->w - logo->w) / 2, (screen->h - logo->h) / 2, logo->w, logo->h};
++            SDL_BlitSurface(logo, nullptr, screen, &dst);
++        }
++        if (failed)
++            drawError();
++        SDL_UpdateWindowSurface(window);
++    }
++
++    // Graphite tile under the logo: what happened (amber) and what to do
++    void drawError() {
++        const SDL_Color amber = {0xF2, 0xB8, 0x4B, 255}, ink = {0xF5, 0xF5, 0xF7, 255};
++        TTF_Font* tf = cyr_font ? cyr_font : font;
++        TTF_Font* hf = hint_font ? hint_font : tf;
++        SDL_Surface* t = tf ? TTF_RenderUTF8_Blended(tf, error_title.c_str(), amber) : nullptr;
++        SDL_Surface* n = hf && !error_hint.empty() ? TTF_RenderUTF8_Blended(hf, error_hint.c_str(), ink) : nullptr;
++        int tw = t ? t->w : 0, th = t ? t->h : 0, nw = n ? n->w : 0, nh = n ? n->h : 0;
++        int gap = n ? 8 : 0, pad = 28;
++        int w = std::min(screen->w - 32, std::max(tw, nw) + pad * 4);
++        int h = th + gap + nh + pad * 2;
++        int x = (screen->w - w) / 2, y = screen->h * 81 / 100 - h / 2;
++        drawRoundedRect(x, y, w, h, 20, SDL_MapRGB(screen->format, 0x1C, 0x1C, 0x20));
++        SDL_Rect td = {(screen->w - tw) / 2, y + pad, tw, th};
++        SDL_Rect nd = {(screen->w - nw) / 2, y + pad + th + gap, nw, nh};
++        if (t)
++            SDL_BlitSurface(t, nullptr, screen, &td);
++        if (n)
++            SDL_BlitSurface(n, nullptr, screen, &nd);
++        SDL_FreeSurface(t);
++        SDL_FreeSurface(n);
++    }
++
+     static void* fifoThreadEntry(void* arg) {
+         static_cast<ShowApp*>(arg)->fifoThread();
+         return nullptr;
+@@ -347,6 +464,18 @@ private:
+             pthread_mutex_lock(&mutex);
+             current_progress = parseInt(cmd.substr(9), current_progress);
+             pthread_mutex_unlock(&mutex);
++        } else if (cmd.find("ERROR:") == 0) {
++            size_t bar = cmd.find('|');
++            pthread_mutex_lock(&mutex);
++            error_title = cmd.substr(6, bar == std::string::npos ? bar : bar - 6);
++            error_hint = bar == std::string::npos ? "" : cmd.substr(bar + 1);
++            error_changed = true;
++            pthread_mutex_unlock(&mutex);
++        } else if (cmd == "SNAKE") {
++            pthread_mutex_lock(&mutex);
++            error_title.clear();
++            error_hint.clear();
++            pthread_mutex_unlock(&mutex);
+         } else if (cmd == "QUIT") {
+             running = false;
+         } else if (cmd.find("BGCOLOR:") == 0) {
+@@ -406,7 +535,7 @@ private:
  
          // Draw text at percentage-based Y position
          if (font && !current_text.empty()) {
@@ -186503,7 +186665,7 @@ index 9537c8d..127c147 100644
              if (text_surface) {
                  int text_y = (screen->h * current_text_y_pct) / 100;
                  SDL_Rect text_dst = {
-@@ -426,7 +438,7 @@ private:
+@@ -426,7 +555,7 @@ private:
          // exactly as they did before. renderProgress() calls this function,
          // so both display modes are covered.
          if (font && !config.hint.empty()) {
@@ -186512,17 +186674,472 @@ index 9537c8d..127c147 100644
              if (hint_surface) {
                  int hint_y = (screen->h * current_text_y_pct) / 100
                               + config.font_size + HINT_GAP;
-@@ -555,6 +567,10 @@ private:
+@@ -555,6 +684,21 @@ private:
              logo = nullptr;
          }
  
++        if (board) {
++            SDL_FreeSurface(board);
++            board = nullptr;
++        }
++
++        if (hint_font) {
++            TTF_CloseFont(hint_font);
++            hint_font = nullptr;
++        }
 +        if (cyr_font) {
 +            TTF_CloseFont(cyr_font);
 +            cyr_font = nullptr;
 +        }
++        SDL_free(cyr_data);
++        cyr_data = nullptr;
          if (font) {
              TTF_CloseFont(font);
              TTF_Quit();
+@@ -610,7 +754,7 @@ void printUsage() {
+     std::cout << "                 [--logoheight=N] [--fontsize=24] [--timeout=N]\n";
+     std::cout << "  Daemon mode:   show2.elf --mode=daemon --image=<path> [--bgcolor=0x000000] [--fontcolor=0xFFFFFF]\n";
+     std::cout << "                 [--text=\"message\"] [--texty=80] [--progressy=90] [--logoheight=N] [--fontsize=24]\n";
+-    std::cout << "                 [--hint=\"second line\"]\n";
++    std::cout << "                 [--hint=\"second line\"] [--snake]\n";
+     std::cout << "\n";
+     std::cout << "Position parameters (texty, progressy) are percentages of screen height (0-100)\n";
+     std::cout << "Default positions: texty=80, progressy=90\n";
+@@ -625,6 +769,8 @@ void printUsage() {
+     std::cout << "  echo \"FONTCOLOR:0xFFFFFF\" > " << FIFO_PATH << "\n";
+     std::cout << "  echo \"TEXTY:80\" > " << FIFO_PATH << "\n";
+     std::cout << "  echo \"PROGRESSY:90\" > " << FIFO_PATH << "\n";
++    std::cout << "  echo \"ERROR:Title|What to do\" > " << FIFO_PATH << "   (--snake)\n";
++    std::cout << "  echo \"SNAKE\" > " << FIFO_PATH << "   (--snake: hide the error)\n";
+     std::cout << "  echo \"QUIT\" > " << FIFO_PATH << "\n";
+ }
+ 
+@@ -690,6 +836,8 @@ int main(int argc, char* argv[]) {
+         config.font_size = ShowApp::parseInt(args["fontsize"], config.font_size);
+     }
+ 
++    config.snake = config.mode == DisplayMode::Daemon && args.find("snake") != args.end();
++
+     if (args.find("hint") != args.end()) {
+         config.hint = args["hint"];
+     }
+diff --git a/workspace/all/show2/snake.h b/workspace/all/show2/snake.h
+new file mode 100644
+index 0000000..d398e09
+--- /dev/null
++++ b/workspace/all/show2/snake.h
+@@ -0,0 +1,327 @@
++// snake.h - the self-playing snake of the update screen (show2 --snake).
++//
++// Pure logic + software drawing into a 32-bit pixel buffer: no SDL, no heap,
++// no files, no clock. show2.cpp owns the window and calls step()/draw() about
++// eleven times a second; the same file compiles to WebAssembly for previews.
++//
++// The board is a grid of 36 px cells, each 3x3 square blocks (the old phone
++// look), with a closed-off rectangle around the logo. A random Hamiltonian
++// cycle visits every free cell once; the snake
++// follows it and, while short, takes shortcuts towards the fruit that never
++// cut across its own body. The rules are the real ones: running into any part
++// of itself, the tip of the tail included, is death and a new game. Playing
++// like this it only happens when the board is full and there is nowhere to go.
++#ifndef NX_SNAKE_H
++#define NX_SNAKE_H
++
++#include <stdint.h>
++
++class SnakeGame {
++public:
++	static constexpr int BLOCK = 12;	   // px: a 10 px square and a 2 px gap
++	static constexpr int CELL = BLOCK * 3; // the snake is three blocks wide
++	static constexpr int MAX_COLS = 64; // 2048 px
++	static constexpr int MAX_ROWS = 40; // 1280 px
++	static constexpr int MAX_CELLS = MAX_COLS * MAX_ROWS;
++	static constexpr int STEP_MS = 90;
++	// The board is full after about this many steps (~5 min at STEP_MS)
++	static constexpr int FILL_STEPS = 3300;
++	static constexpr int DEATH_STEPS = 24; // ~2 s of slow blinking
++
++	// logo_w/logo_h: the area to keep clear. rs/gs/bs: channel shifts of the
++	// pixel format. Returns false when the panel has no room for a board.
++	bool init(int width, int height, int logo_w, int logo_h, uint32_t seed,
++			  int rs = 16, int gs = 8, int bs = 0) {
++		w = width;
++		h = height;
++		logow = logo_w;
++		logoh = logo_h;
++		rshift = rs;
++		gshift = gs;
++		bshift = bs;
++		rng = seed ? seed : 1;
++		int bw = min(w / (CELL * 2), MAX_COLS / 2);
++		int bh = min(h / (CELL * 2), MAX_ROWS / 2);
++		if (bw < 5 || bh < 5)
++			return false;
++		cols = bw * 2;
++		rows = bh * 2;
++		ox = (w - cols * CELL) / 2;
++		oy = (h - rows * CELL) / 2;
++		int hw = holeBlocks(logo_w, bw), hh = holeBlocks(logo_h, bh);
++		hx = (bw - hw) / 2;
++		hy = (bh - hh) / 2;
++		hx2 = hx + hw;
++		hy2 = hy + hh;
++		buildCycle(bw, bh);
++
++		for (int i = 0; i < MAX_CELLS; i++)
++			busy[i] = 0;
++		// Crawl in from the middle of the left edge (buildCycle keeps it open)
++		int start = bh / 2 * 2 * cols;
++		head = 0;
++		len = 1;
++		grow = 5;
++		steps = 0;
++		dead = 0;
++		body[0] = start;
++		busy[start] = 1;
++		placeFood();
++		return true;
++	}
++
++	void step() {
++		if (dead) {
++			if (++dead > DEATH_STEPS)
++				init(w, h, logow, logoh, rng, rshift, gshift, bshift);
++			return;
++		}
++		steps++;
++		int from = body[head];
++		int next = pickNext(from);
++		if (busy[next]) {
++			dead = 1;
++			return;
++		}
++		if (grow > 0) {
++			grow--;
++			len++;
++		} else {
++			int tail = body[at(len - 1)];
++			busy[tail] = 0;
++		}
++		head = (head + MAX_CELLS - 1) % MAX_CELLS;
++		body[head] = next;
++		busy[next] = 1;
++		if (next == food) {
++			// Growth follows the clock, not the fruit count: a quick update
++			// ends with a small snake, a long one with a full screen
++			long want = (long)total * steps / FILL_STEPS + 6 - (len + grow);
++			// Never grow so much that the head would catch up with the tail.
++			// Cells skipped by shortcuts are not usable room until the tail
++			// has passed them, so keep well clear while there are any
++			int gap = distance(next, body[at(len - 1)]);
++			bool skipped = gap + len + grow - 1 < total;
++			long room = gap - 1 - grow - (skipped ? 8 : 0);
++			if (want < 3)
++				want = 3;
++			if (want > room)
++				want = room > 0 ? room : 0;
++			grow += (int)want;
++			placeFood();
++		}
++	}
++
++	bool isDead() const { return dead > 0; }
++
++	// Paint the whole board; dim = the frozen look behind an error message
++	void draw(uint32_t* px, int pitch_px, bool dim) const {
++		if (dead && (dead - 1) / 4 % 2 == 0)
++			dim = true; // slow enough (under 2 Hz) for a white full screen
++		for (int y = 0; y < h; y++)
++			for (int x = 0; x < w; x++)
++				px[y * pitch_px + x] = 0xFF000000u;
++		if (food >= 0 && !dim)
++			paint(px, pitch_px, food, kind ? CHERRY : APPLE, 0, false);
++		for (int i = len - 1; i >= 0; i--) {
++			int c = body[at(i)], joined = 0;
++			if (i)
++				joined |= 1 << dirTo(c, body[at(i - 1)]);
++			if (i < len - 1)
++				joined |= 1 << dirTo(c, body[at(i + 1)]);
++			paint(px, pitch_px, c, i ? BODY : HEAD, joined, dim);
++		}
++	}
++
++	int length() const { return len; }
++	int cells() const { return total; }
++	bool full() const { return len == total; }
++
++private:
++	int w, h, cols, rows, ox, oy, total;
++	int hx, hy, hx2, hy2; // the logo's hole, in 2x2-cell blocks
++	int rshift, gshift, bshift;
++	uint32_t rng;
++	int order[MAX_CELLS]; // place on the cycle -> cell
++	int pos[MAX_CELLS];	  // cell -> place on the cycle, -1 in the hole
++	int body[MAX_CELLS];  // ring buffer, head first
++	uint8_t busy[MAX_CELLS];
++	int head, len, grow, food, kind, steps, dead, logow, logoh;
++
++	static int min(int a, int b) { return a < b ? a : b; }
++	int at(int i) const { return (head + i) % MAX_CELLS; }
++	int distance(int a, int b) const { return (pos[b] - pos[a] + total) % total; }
++	static int dx(int d) { return d == 0 ? 1 : d == 2 ? -1 : 0; }
++	static int dy(int d) { return d == 1 ? 1 : d == 3 ? -1 : 0; }
++
++	uint32_t rnd(uint32_t n) { // xorshift32
++		rng ^= rng << 13;
++		rng ^= rng >> 17;
++		rng ^= rng << 5;
++		return rng % n;
++	}
++
++	int dirTo(int a, int b) const {
++		return b == a + 1 ? 0 : b == a - 1 ? 2 : b > a ? 1 : 3;
++	}
++
++	int neighbour(int c, int d) const {
++		int x = c % cols + dx(d), y = c / cols + dy(d);
++		if (x < 0 || y < 0 || x >= cols || y >= rows)
++			return -1;
++		int n = y * cols + x;
++		return pos[n] < 0 ? -1 : n;
++	}
++
++	// Blocks to close off for `px` of logo: air around it, centred (same
++	// parity as the board), and always a free lane on both sides
++	static int holeBlocks(int px, int blocks) {
++		int n = (px + CELL + CELL * 2 - 1) / (CELL * 2);
++		if (n < 1)
++			n = 1;
++		if ((blocks - n) % 2)
++			n++;
++		while (n > blocks - 2)
++			n -= 2;
++		return n;
++	}
++
++	bool blockFree(int x, int y, int bw, int bh) const {
++		return x >= 0 && y >= 0 && x < bw && y < bh &&
++			   !(x >= hx && x < hx2 && y >= hy && y < hy2);
++	}
++
++	// A random spanning tree over 2x2 blocks; walking around it clockwise
++	// visits every cell once and comes back: the Hamiltonian cycle
++	void buildCycle(int bw, int bh) {
++		static uint8_t edge[MAX_CELLS / 4]; // bit d = tree edge in direction d
++		static uint8_t seen[MAX_CELLS / 4];
++		static int stack[MAX_CELLS / 4];
++		for (int i = 0; i < bw * bh; i++)
++			edge[i] = seen[i] = 0;
++		int sp = 0, last = 0;
++		stack[sp++] = 0;
++		seen[0] = 1;
++		while (sp) {
++			int b = stack[sp - 1], opts[5], n = 0;
++			for (int d = 0; d < 4; d++) {
++				int x = b % bw + dx(d), y = b / bw + dy(d);
++				// no way up from the entry block: the cycle turns right there
++				int low = d == 3 ? b / bw : d == 1 ? y : -1;
++				if (x == 0 && low == bh / 2)
++					continue;
++				if (blockFree(x, y, bw, bh) && !seen[y * bw + x]) {
++					opts[n++] = d;
++					if (d == last)
++						opts[n++] = d; // likes to go straight on
++				}
++			}
++			if (!n) {
++				sp--;
++				continue;
++			}
++			int d = opts[rnd(n)];
++			int nb = b + dx(d) + dy(d) * bw;
++			edge[b] |= 1 << d;
++			edge[nb] |= 1 << ((d + 2) & 3);
++			seen[nb] = 1;
++			stack[sp++] = nb;
++			last = d;
++		}
++		for (int i = 0; i < cols * rows; i++)
++			pos[i] = -1;
++		int x = 0, y = 0;
++		total = 0;
++		do {
++			int c = y * cols + x;
++			pos[c] = total;
++			order[total++] = c;
++			int e = edge[(y / 2) * bw + x / 2], d;
++			if (!(x & 1) && !(y & 1)) // top left
++				d = e & 8 ? 3 : 0;
++			else if (!(y & 1)) // top right
++				d = e & 1 ? 0 : 1;
++			else if (x & 1) // bottom right
++				d = e & 2 ? 1 : 2;
++			else // bottom left
++				d = e & 4 ? 2 : 3;
++			x += dx(d);
++			y += dy(d);
++		} while (x || y);
++	}
++
++	int pickNext(int from) const {
++		int follow = order[(pos[from] + 1) % total];
++		if (food < 0 || len * 2 > total)
++			return follow;
++		int limit = distance(from, food);
++		int gap = len > 1 ? distance(from, body[at(len - 1)]) : total;
++		if (gap - grow - 4 < limit)
++			limit = gap - grow - 4;
++		int best = follow, far = 1;
++		for (int d = 0; d < 4; d++) {
++			int n = neighbour(from, d);
++			if (n < 0 || busy[n])
++				continue;
++			int dist = distance(from, n);
++			if (dist > far && dist <= limit) {
++				far = dist;
++				best = n;
++			}
++		}
++		return best;
++	}
++
++	void placeFood() {
++		food = -1;
++		int left = total - len;
++		if (left <= 0)
++			return;
++		int k = rnd(left);
++		for (int i = 0; i < total; i++)
++			if (!busy[order[i]] && k-- == 0) {
++				food = order[i];
++				break;
++			}
++		kind = rnd(2);
++	}
++
++	// ---- drawing -------------------------------------------------------
++
++	// Nine blocks, row by row: . empty, w white, r red, g green
++	static constexpr const char* BODY = "wwwwwwwww";
++	static constexpr const char* HEAD = "wwww.wwww";
++	static constexpr const char* APPLE = ".g.r.r.r.";
++	static constexpr const char* CHERRY = ".g.g.gr.r";
++
++	uint32_t color(char c, bool dim) const {
++		uint32_t v = c == 'w' ? 0xF5F5F7 : c == 'r' ? 0xFF4D4D : 0x5BD68A;
++		if (dim)
++			v = 0x26262B;
++		return 0xFF000000u | ((v >> 16) & 255) << rshift |
++			   ((v >> 8) & 255) << gshift | (v & 255) << bshift;
++	}
++
++	// joined: bit d set = the snake goes on in direction d. The other sides
++	// lose one pixel, so two coils lying side by side stay readable
++	void paint(uint32_t* px, int pitch, int cell, const char* look, int joined, bool dim) const {
++		int left = ox + cell % cols * CELL, top = oy + cell / cols * CELL;
++		for (int b = 0; b < 9; b++) {
++			if (look[b] == '.')
++				continue;
++			int bx = b % 3, by = b / 3;
++			int x0 = bx * BLOCK + 1, x1 = x0 + BLOCK - 2;
++			int y0 = by * BLOCK + 1, y1 = y0 + BLOCK - 2;
++			x1 -= bx == 2 && !(joined & 1);
++			y1 -= by == 2 && !(joined & 2);
++			x0 += bx == 0 && !(joined & 4);
++			y0 += by == 0 && !(joined & 8);
++			uint32_t v = color(look[b], dim);
++			for (int y = y0; y < y1; y++)
++				for (int x = x0; x < x1; x++)
++					px[(top + y) * pitch + left + x] = v;
++		}
++	}
++};
++
++#endif
+diff --git a/workspace/all/show2/tests/test_show2.cpp b/workspace/all/show2/tests/test_show2.cpp
+index 6c63f00..4bae22f 100644
+--- a/workspace/all/show2/tests/test_show2.cpp
++++ b/workspace/all/show2/tests/test_show2.cpp
+@@ -6,7 +6,7 @@
+ // a host show2 daemon is up.
+ // Build & run (from workspace/all/show2; no -fsanitize=address: Homebrew's
+ // sdl2-compat fails to load SDL3 under ASan and blocks on an error dialog):
+-//   c++ -std=c++17 -Wall -Werror -g $(sdl2-config --cflags) -I$(sdl2-config --prefix)/include \
++//   c++ -std=c++17 -Wall -Werror -g $(sdl2-config --cflags) -I$(sdl2-config --prefix)/include
+ //      tests/test_show2.cpp $(sdl2-config --libs) -lSDL2_image -lSDL2_ttf -lpthread -o /tmp/t && /tmp/t
+ #include <atomic>
+ #include <cassert>
+@@ -27,6 +27,9 @@
+ #include <SDL2/SDL_image.h>
+ #include <SDL2/SDL_ttf.h>
+ 
++#include <sys/resource.h>
++#include <algorithm>
++
+ #define private public
+ #define main show2_main
+ #include "../show2.cpp"
+@@ -125,10 +128,60 @@ static void test_fifo_lines() {
+ 	unlink(FIFO_PATH);
+ }
+ 
++// The snake moves one cell at a time, never enters the logo's hole, never
++// hits itself before the board is full, then dies and starts a new game
++static void test_snake() {
++	static SnakeGame g;
++	static const int panels[][2] = {{1024, 768}, {1280, 720}, {640, 480}};
++	for (const auto& p : panels)
++		for (uint32_t seed = 1; seed <= 40; seed++) {
++			assert(g.init(p[0], p[1], 149, 144, seed));
++			assert(g.body[0] % g.cols == 0); // enters from the left edge
++			int games = 0, moves = 0;
++			for (int i = 0; i < 20000 && games < 2; i++) {
++				int from = g.body[g.head], len = g.len;
++				g.step();
++				if (g.isDead()) {
++					assert(len == g.total && g.full()); // the only way to die
++					assert(p[0] < 1024 || moves > SnakeGame::FILL_STEPS * 8 / 10); // pace; small boards fill sooner
++					for (int k = 0; k < SnakeGame::DEATH_STEPS; k++)
++						g.step();
++					assert(!g.isDead() && g.len == 1); // a new game
++					games++;
++					moves = 0;
++					continue;
++				}
++				moves++;
++				int now = g.body[g.head];
++				assert(g.pos[now] >= 0);
++				int dx = abs(now % g.cols - from % g.cols), dy = abs(now / g.cols - from / g.cols);
++				assert(dx + dy == 1);
++				for (int k = 1; k < g.len; k++)
++					assert(g.body[g.at(k)] != now);
++			}
++			assert(games == 2);
++		}
++	assert(!g.init(256, 200, 149, 144, 1)); // no room: the caller falls back
++}
++
++static void test_snake_commands() {
++	Config cfg;
++	cfg.snake = true;
++	ShowApp app(cfg);
++	app.handleCommand("ERROR:Title|What to do");
++	assert(app.error_title == "Title" && app.error_hint == "What to do" && app.error_changed);
++	app.handleCommand("SNAKE");
++	assert(app.error_title.empty() && app.error_hint.empty());
++	app.handleCommand("ERROR:Only a title");
++	assert(app.error_title == "Only a title" && app.error_hint.empty());
++}
++
+ int main() {
+ 	signal(SIGPIPE, SIG_IGN);
+ 	test_parse_color();
+ 	test_parse_int();
++	test_snake();
++	test_snake_commands();
+ 	test_fifo_lines();
+ 	std::cout << "test_show2: all tests passed" << std::endl;
+ 	return 0;
 diff --git a/workspace/all/sync/Makefile b/workspace/all/sync/Makefile
 index 022802f..be4ea8c 100644
 --- a/workspace/all/sync/Makefile
@@ -187734,11 +188351,140 @@ index 5784427..6e69961 100755
  mednafen_pce_fast_REPO = https://github.com/libretro/beetle-pce-fast-libretro
  mednafen_pce_fast_HASH = 52675734da114a19b3705f03906b1455f3d76644
  
+diff --git a/workspace/tg5040/install/boot.sh b/workspace/tg5040/install/boot.sh
+index 5f153ec..4268cee 100755
+--- a/workspace/tg5040/install/boot.sh
++++ b/workspace/tg5040/install/boot.sh
+@@ -35,14 +35,28 @@ if [ -f "$SDCARD_PATH/.media/splash_logo.png" ]; then
+ 	LOGO_PATH="$SDCARD_PATH/.media/splash_logo.png"
+ fi
+ 
++# NX Redux RU: the splash is a snake around the logo (show2 --snake) with no
++# status text at all, so every failure must say so here. Each argument is
++# "what happened|what to do"; SNAKE takes the message away again.
++splash_error() { # $1 = Russian, $2 = English
++	MSG="$1"
++	[ -f "$SDCARD_PATH/.userdata/shared/lang-en" ] && MSG="$2"
++	# without a reader a write would block the boot (or leave a plain file)
++	[ -p /tmp/show2.fifo ] && kill -0 "$SPLASH_PID" 2> /dev/null && echo "ERROR:$MSG" > /tmp/show2.fifo
++}
++splash_resume() {
++	[ -p /tmp/show2.fifo ] && kill -0 "$SPLASH_PID" 2> /dev/null && echo "SNAKE" > /tmp/show2.fifo
++}
++
+ if [ "$SHOW_SPLASH" = "yes" ] ; then
+ 	cd $(dirname "$0")/$PLATFORM
+ 	if [ "$DEVICE" = "brick" ] || [ "$DEVICE" = "brickpro" ]; then
+-		./show2.elf --mode=daemon --image="$LOGO_PATH" --text="Installing..." --logoheight=144 --fontsize=32 --progress=-1 &
++		./show2.elf --mode=daemon --image="$LOGO_PATH" --snake --logoheight=144 --fontsize=32 --progress=-1 &
+ 	else
+-		./show2.elf --mode=daemon --image="$LOGO_PATH" --text="Installing..." --logoheight=128 --progress=-1 &
++		./show2.elf --mode=daemon --image="$LOGO_PATH" --snake --logoheight=128 --fontsize=32 --progress=-1 &
+ 	fi
+-	# show2 creates /tmp/show2.fifo only once it is up; a TEXT: written
++	SPLASH_PID=$!
++	# show2 creates /tmp/show2.fifo only once it is up; an ERROR: written
+ 	# before that lands in a plain file show2 then replaces, so the message
+ 	# never shows. Wait for the fifo (bounded, so a splash that fails to
+ 	# start cannot hold up the boot).
+@@ -81,7 +95,6 @@ echo 0 > /sys/class/led_anim/max_scale
+ # generic NextUI package install
+ for pakz in $PAKZ_PATH; do
+ 	if [ ! -e "$pakz" ]; then continue; fi
+-	echo "TEXT:Extracting $pakz" > /tmp/show2.fifo
+ 	cd $(dirname "$0")/$PLATFORM
+ 
+ 	# Consume the pakz ONLY on successful extraction (same defect class as
+@@ -93,14 +106,15 @@ for pakz in $PAKZ_PATH; do
+ 
+ 		# run postinstall if present
+ 		if [ -f $SDCARD_PATH/post_install.sh ]; then
+-			echo "TEXT:Installing $pakz" > /tmp/show2.fifo
+ 			$SDCARD_PATH/post_install.sh # > $pakz_post.txt
+ 			rm -f $SDCARD_PATH/post_install.sh
+ 		fi
+ 	else
+-		echo "TEXT:Package install failed: $pakz is corrupt; kept as .failed" > /tmp/show2.fifo
++		splash_error "Дополнение не установилось|Файл повреждён: ${pakz##*/}" \
++			"Package not installed|The file is corrupt: ${pakz##*/}"
+ 		mv -f "$pakz" "$pakz.failed"
+-		sleep 5
++		sleep 8
++		splash_resume
+ 	fi
+ done
+ 
+@@ -125,9 +139,9 @@ rm -f "$SDCARD_PATH"/.tmp_update/.fuse_hidden*
+ # not wrap, so splash messages stay short enough for the panel.
+ if [ -f "$UPDATE_PATH" ] && [ -f "$SYSTEM_PATH/paks/MinUI.pak/launch.sh" ]; then
+ 	cd $(dirname "$0")/$PLATFORM
+-	echo "TEXT:Checking MinUI.zip" > /tmp/show2.fifo
+ 	if ! ./unzip -tqq "$UPDATE_PATH" > /dev/null 2>&1; then
+-		echo "TEXT:MinUI.zip is corrupt - update skipped" > /tmp/show2.fifo
++		splash_error "Файл обновления повреждён|Осталась прежняя версия. Скачайте обновление ещё раз" \
++			"The update file is corrupt|Nothing was changed. Download the update again"
+ 		mv -f "$UPDATE_PATH" "$UPDATE_PATH.failed"
+ 		sleep 10
+ 	fi
+@@ -135,12 +149,6 @@ fi
+ 
+ if [ -f "$UPDATE_PATH" ]; then 
+ 	cd $(dirname "$0")/$PLATFORM
+-	if [ -d "$SYSTEM_PATH" ]; then
+-		echo "TEXT:Updating NX Redux" > /tmp/show2.fifo
+-	else
+-		echo "TEXT:Installing NX Redux" > /tmp/show2.fifo
+-	fi
+-
+ 	# clean replacement for core paths (shipped content is redux-owned; /Emus,
+ 	# /Tools and /Emus/shared are user space — never wiped here)
+ 	rm -rf $SYSTEM_PATH/bin
+@@ -175,8 +183,10 @@ if [ -f "$UPDATE_PATH" ]; then
+ 		rm -f "$UPDATER.new"
+ 		rm -f "$UPDATE_PATH"
+ 	else
+-		echo "TEXT:Install failed - re-copy MinUI.zip" > /tmp/show2.fifo
+-		sleep 10
++		# the console usually powers off after this: leave time to read it
++		splash_error "Обновление не установилось|Скопируйте MinUI.zip на карту ещё раз" \
++			"The update was not installed|Copy MinUI.zip to the card again"
++		sleep 60
+ 	fi
+ 
+ 	# the updated system finishes the install/update
+diff --git a/workspace/tg5040/install/update.sh b/workspace/tg5040/install/update.sh
+index ad35da6..36f311b 100755
+--- a/workspace/tg5040/install/update.sh
++++ b/workspace/tg5040/install/update.sh
+@@ -23,7 +23,14 @@ if [ -n "$MIN_FW" ] && [ -n "$FW" ] && [ "$FW" != "$MIN_FW" ]; then
+ 		echo "firmware $FW older than supported $MIN_FW"
+ 		if [ -p /tmp/show2.fifo ]; then
+ 			echo "TEXT:TrimUI firmware $FW is too old (need $MIN_FW+). Some features will not work - update the stock firmware, then reinstall NX Redux." > /tmp/show2.fifo
++			# the snake splash shows only ERROR:, older ones only TEXT: above
++			if [ -f "$SDCARD_PATH/.userdata/shared/lang-en" ]; then
++				echo "ERROR:TrimUI firmware $FW is too old|Update it to $MIN_FW or newer: some features will not work" > /tmp/show2.fifo
++			else
++				echo "ERROR:Прошивка TrimUI $FW устарела|Обновите её до $MIN_FW или новее: часть функций не работает" > /tmp/show2.fifo
++			fi
+ 			sleep 12
++			echo "SNAKE" > /tmp/show2.fifo
+ 		fi
+ 	fi
+ fi
 diff --git a/workspace/tg5040/platform/Makefile.copy b/workspace/tg5040/platform/Makefile.copy
-index e67ac5d..fedc9c7 100644
+index e67ac5d..71b5a40 100644
 --- a/workspace/tg5040/platform/Makefile.copy
 +++ b/workspace/tg5040/platform/Makefile.copy
-@@ -14,4 +14,5 @@ $(PLATFORM):
+@@ -5,6 +5,8 @@ $(PLATFORM):
+ 	mkdir -p ./build/BOOT/common/$@/
+ 	cp ./workspace/$@/install/*.png ./build/BOOT/common/$@/
+ 	cp ./workspace/all/show2/build/$@/show2.elf ./build/BOOT/common/$@/
++	# Cyrillic for the splash errors of a first install (no .system/res yet)
++	cp ./skeleton/SYSTEM/res/font1-cyrillic.ttf ./build/BOOT/common/$@/
+ 	cp ./workspace/$@/other/unzip60/unzip ./build/BOOT/common/$@/
+ 	# rfkill
+ 	cp ./workspace/$@/rfkill/rfkill.elf ./build/SYSTEM/$@/bin/
+@@ -14,4 +16,5 @@ $(PLATFORM):
  
  	# extras
  	cp ./workspace/$@/other/NextCommander/output/NextCommander ./build/SYSTEM/$@/paks/Tools/Files.pak/

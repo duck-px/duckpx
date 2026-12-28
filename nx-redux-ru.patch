@@ -166021,10 +166021,10 @@ index 0000000..8251e59
 +}
 diff --git a/workspace/all/cardtools/ct_core.c b/workspace/all/cardtools/ct_core.c
 new file mode 100644
-index 0000000..94cc8fb
+index 0000000..7c4a8fe
 --- /dev/null
 +++ b/workspace/all/cardtools/ct_core.c
-@@ -0,0 +1,763 @@
+@@ -0,0 +1,769 @@
 +// See ct_core.h.
 +#define _GNU_SOURCE
 +#include "ct_core.h"
@@ -166078,10 +166078,16 @@ index 0000000..94cc8fb
 +	int i = 0;
 +	while (v >= 1024 && i < 4)
 +		v /= 1024, i++;
++	// a non-breaking space keeps the unit with its number; Russian takes a decimal comma
 +	if (i == 0)
-+		snprintf(out, (size_t)sz, "%lld %s", b, ct_ru ? u_ru[0] : u_en[0]);
++		snprintf(out, (size_t)sz, "%lld\u00a0%s", b, ct_ru ? u_ru[0] : u_en[0]);
 +	else
-+		snprintf(out, (size_t)sz, v < 10 ? "%.1f %s" : "%.0f %s", v, ct_ru ? u_ru[i] : u_en[i]);
++		snprintf(out, (size_t)sz, v < 10 ? "%.1f\u00a0%s" : "%.0f\u00a0%s", v, ct_ru ? u_ru[i] : u_en[i]);
++	if (ct_ru) {
++		char* dot = strchr(out, '.');
++		if (dot)
++			*dot = ',';
++	}
 +}
 +
 +// "Game Boy Advance (GBA)" -> "GBA"; "" when no tag
@@ -175081,10 +175087,10 @@ index 0000000..265134f
 +	rm -rf build/
 diff --git a/workspace/all/lavka/lavka_ui.c b/workspace/all/lavka/lavka_ui.c
 new file mode 100644
-index 0000000..008afa1
+index 0000000..98e6baf
 --- /dev/null
 +++ b/workspace/all/lavka/lavka_ui.c
-@@ -0,0 +1,784 @@
+@@ -0,0 +1,840 @@
 +// NX Redux RU: "Утиная лавка" (Duck Shop) — the apps shop, a Graphite screen over the Rust core `lavka`.
 +//
 +// Tabs (L1/R1): all apps · installed · updates · Inbox (archives put in "Утиная лавка/Входящие").
@@ -175099,7 +175105,9 @@ index 0000000..008afa1
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include <string.h>
++#include <signal.h>
 +#include <sys/stat.h>
++#include <time.h>
 +#include <sys/wait.h>
 +#include <unistd.h>
 +#include <msettings.h>
@@ -175150,13 +175158,33 @@ index 0000000..008afa1
 +	*w = 0;
 +}
 +
++// sizes: "1,5\u00a0МБ" (a decimal comma in Russian, a non-breaking space so the unit never wraps away)
 +static void fmt_size(long long b, char* out, size_t n) {
 +	if (b >= 1024LL * 1024 * 1024)
-+		snprintf(out, n, L("%.1f GB", "%.1f ГБ"), b / 1073741824.0);
++		snprintf(out, n, L("%.1f\u00a0GB", "%.1f\u00a0ГБ"), b / 1073741824.0);
 +	else if (b >= 1024 * 1024)
-+		snprintf(out, n, L("%.1f MB", "%.1f МБ"), b / 1048576.0);
++		snprintf(out, n, L("%.1f\u00a0MB", "%.1f\u00a0МБ"), b / 1048576.0);
 +	else
-+		snprintf(out, n, L("%lld KB", "%lld КБ"), (b + 1023) / 1024);
++		snprintf(out, n, L("%lld\u00a0KB", "%lld\u00a0КБ"), (b + 1023) / 1024);
++	if (ru) {
++		char* dot = strchr(out, '.');
++		if (dot)
++			*dot = ',';
++	}
++}
++
++// "v1.2", but "ru33" as it is
++static const char* ver(const char* v, char* out, size_t n) {
++	snprintf(out, n, "%s%s", v[0] >= '0' && v[0] <= '9' ? "v" : "", v);
++	return out;
++}
++
++// 1 приложение, 2 приложения, 5 приложений
++static const char* plural(int n, const char* one, const char* few, const char* many) {
++	int a = n % 100, b = n % 10;
++	if (a >= 11 && a <= 14)
++		return many;
++	return b == 1 ? one : (b >= 2 && b <= 4) ? few : many;
 +}
 +
 +// cut a line to a width, with "…"
@@ -175241,7 +175269,14 @@ index 0000000..008afa1
 +	int th = Bento_wrap(NULL, Bento_font(28), text, 0, 0, W - pad * 2 - BENTO_S(120), c);
 +	Bento_wrap(screen, Bento_font(28), text, pad + BENTO_S(60), y + (h - th) / 2, W - pad * 2 - BENTO_S(120), c);
 +	GFX_flip(screen);
-+	SDL_Delay(1600);
++	// stays for a moment; any key closes it sooner
++	PAD_reset();
++	for (Uint32 t0 = SDL_GetTicks(); SDL_GetTicks() - t0 < 1500;) {
++		PAD_poll();
++		if (PAD_justPressed(BTN_A) || PAD_justPressed(BTN_B) || PAD_justPressed(BTN_START))
++			break;
++		SDL_Delay(16);
++	}
 +	PAD_reset();
 +}
 +
@@ -175270,7 +175305,7 @@ index 0000000..008afa1
 +static void parse_file(char* line);
 +
 +// Run the core with a busy screen. Lines: progress N, status S, app…, file…, ok [n], err TEXT.
-+static bool run(char* const argv[], const char* what) {
++static bool run_ex(char* const argv[], const char* what, bool cancel_all) {
 +	last_err[0] = 0;
 +	last_ok = false;
 +	last_count = 0;
@@ -175281,6 +175316,7 @@ index 0000000..008afa1
 +	if (pid < 0)
 +		return false;
 +	if (pid == 0) {
++		setpgid(0, 0); // its own group: B stops the core and its curl together
 +		dup2(fds[1], STDOUT_FILENO);
 +		close(fds[0]);
 +		close(fds[1]);
@@ -175292,7 +175328,7 @@ index 0000000..008afa1
 +	char line[4096], buf[4096], stat[96] = "";
 +	size_t len = 0;
 +	int pct = -1;
-+	bool eof = false;
++	bool eof = false, downloading = cancel_all, cancelled = false;
 +	Uint32 last = 0;
 +	while (!eof) {
 +		PAD_poll();
@@ -175312,6 +175348,7 @@ index 0000000..008afa1
 +					const char* t = status_text(line + 7);
 +					if (t)
 +						snprintf(stat, sizeof(stat), "%s", t);
++					downloading = cancel_all || !strcmp(line + 7, "download");
 +					if (strcmp(line + 7, "download"))
 +						pct = -1;
 +				} else if (!strncmp(line, "app\t", 4))
@@ -175327,6 +175364,11 @@ index 0000000..008afa1
 +			}
 +		if (r == 0 || (r < 0 && errno != EAGAIN && errno != EINTR))
 +			eof = true;
++		// only a download can be stopped: unpacking and installing always finish
++		if (!cancelled && what && downloading && PAD_justPressed(BTN_B)) {
++			kill(-pid, SIGTERM);
++			cancelled = true;
++		}
 +		if (what && SDL_GetTicks() - last > 120) {
 +			last = SDL_GetTicks();
 +			int W = screen->w, pad = BENTO_S(24), y = Bento_top(), h = Bento_bottom(screen) - BENTO_S(16) - y;
@@ -175343,6 +175385,8 @@ index 0000000..008afa1
 +				static const char* dots[] = {"·", "· ·", "· · ·"};
 +				Bento_text(screen, Bento_font(30), dots[(SDL_GetTicks() / 400) % 3], W / 2, y + h / 2, BENTO_SOFT, 1);
 +			}
++			if (downloading && !cancelled)
++				Bento_footer(screen, L("b:cancel", "b:отменить"));
 +			GFX_flip(screen);
 +		} else
 +			SDL_Delay(30);
@@ -175352,9 +175396,14 @@ index 0000000..008afa1
 +	waitpid(pid, &st, 0);
 +	PAD_reset();
 +	if (WIFEXITED(st) && WEXITSTATUS(st) == 127)
-+		snprintf(last_err, sizeof(last_err), "%s", L("the shop's core is missing", "нет ядра Лавки (lavka)"));
++		snprintf(last_err, sizeof(last_err), "%s", "no core");
++	if (cancelled)
++		snprintf(last_err, sizeof(last_err), "%s", "cancelled");
++	if (last_err[0])
++		fprintf(stderr, "lavka %s: %s\n", argv[1], last_err); // into Logs/lavka.txt
 +	return last_ok && !last_err[0];
 +}
++static bool run(char* const argv[], const char* what) { return run_ex(argv, what, false); }
 +
 +static void err_text(char* out, size_t n) {
 +	// the core speaks English; the usual cases in Russian
@@ -175371,8 +175420,13 @@ index 0000000..008afa1
 +		e = L("The archive must hold exactly one app (.pak folder).", "В архиве должно быть ровно одно приложение (папка .pak).");
 +	else if (strstr(e, "no app"))
 +		e = L("There is no app in the archive.", "В архиве нет приложения.");
-+	else if (!e[0])
-+		e = L("Something went wrong.", "Что-то пошло не так.");
++	else if (!strcmp(e, "cancelled"))
++		e = L("Cancelled. Nothing was changed.", "Отменено. Ничего не изменилось.");
++	else if (!strcmp(e, "no core"))
++		e = L("The shop's core is missing: update the firmware.", "Нет ядра Лавки — обнови прошивку.");
++	else
++		e = L("Something went wrong. Try again; the details are in Logs/lavka.txt.",
++			  "Что-то пошло не так. Попробуй ещё раз; подробности — в Logs/lavka.txt.");
 +	snprintf(out, n, "%s", e);
 +}
 +
@@ -175446,7 +175500,7 @@ index 0000000..008afa1
 +
 +static bool refresh(bool loud) {
 +	char* argv[] = {"lavka", "update", source, STATE_DIR, NULL};
-+	bool ok = run(argv, L("Loading the catalog…", "Загружаю каталог…"));
++	bool ok = run_ex(argv, L("Loading the catalog…", "Загружаю каталог…"), true);
 +	if (!ok && loud) {
 +		char e[256];
 +		err_text(e, sizeof(e));
@@ -175547,11 +175601,11 @@ index 0000000..008afa1
 +	Bento_text(screen, tf, t, ix, yy, BENTO_TEXT, 0);
 +	yy += TTF_FontLineSkip(tf) + BENTO_S(2);
 +	// version · download size · on the card · downloads
-+	char zs[32], ss[32], meta[200];
++	char zs[32], ss[32], meta[200], v1[40], v2[40];
 +	fmt_size(a->zip_b, zs, sizeof(zs));
 +	fmt_size(a->size_b, ss, sizeof(ss));
-+	snprintf(meta, sizeof(meta), L("v%s  ·  download %s  ·  on the card %s", "v%s  ·  скачать %s  ·  на карте %s"), a->version, zs,
-+			 ss);
++	snprintf(meta, sizeof(meta), L("%s  ·  download %s  ·  on the card %s", "%s  ·  скачать %s  ·  на карте %s"),
++			 ver(a->version, v1, sizeof(v1)), zs, ss);
 +	TTF_Font* mf = Bento_font(18);
 +	Bento_text(screen, mf, meta, ix, yy, BENTO_SOFT, 0);
 +	yy += TTF_FontLineSkip(mf);
@@ -175567,7 +175621,8 @@ index 0000000..008afa1
 +	if (st[0]) {
 +		char s2[160];
 +		if (!strcmp(a->status, "update") && a->have[0])
-+			snprintf(s2, sizeof(s2), L("%sinstalled v%s → v%s", "%sстоит v%s → v%s"), lw ? "  ·  " : "", a->have, a->version);
++			snprintf(s2, sizeof(s2), L("%sinstalled %s → %s", "%sстоит %s → %s"), lw ? "  ·  " : "", ver(a->have, v1, sizeof(v1)),
++					 ver(a->version, v2, sizeof(v2)));
 +		else
 +			snprintf(s2, sizeof(s2), "%s%s", lw ? "  ·  " : "", st);
 +		Bento_text(screen, mf, s2, ix + lw, yy, sc, 0);
@@ -175584,6 +175639,7 @@ index 0000000..008afa1
 +			news_h = maxh;
 +	}
 +	int dh = bottom - yy - (news_h ? news_h + BENTO_S(12) : 0);
++	dh -= dh % TTF_FontLineSkip(df);
 +	if (dh > 0 && a->desc[0]) {
 +		SDL_Rect clip = {ix, yy, iw, dh};
 +		SDL_SetClipRect(screen, &clip);
@@ -175621,7 +175677,7 @@ index 0000000..008afa1
 +	bool ok = run(argv, title);
 +	char msg[300];
 +	if (ok)
-+		snprintf(msg, sizeof(msg), L("«%s» is installed. It is in Apps.", "«%s» установлено. Оно в «Приложениях»."), a->name);
++		snprintf(msg, sizeof(msg), L("Installed: «%s». Find it in Apps.", "Установлено: «%s». Ищи в «Приложениях»."), a->name);
 +	else
 +		err_text(msg, sizeof(msg));
 +	load_list();
@@ -175638,7 +175694,7 @@ index 0000000..008afa1
 +	bool ok = run(argv, L("Removing…", "Удаляю…"));
 +	char msg[300];
 +	if (ok)
-+		snprintf(msg, sizeof(msg), L("«%s» is removed.", "«%s» удалено."), a->name);
++		snprintf(msg, sizeof(msg), L("Removed: «%s».", "Удалено: «%s»."), a->name);
 +	else
 +		err_text(msg, sizeof(msg));
 +	load_list();
@@ -175726,7 +175782,12 @@ index 0000000..008afa1
 +	mkdir(APPS_DIR, 0755);
 +	read_source();
 +	load_inbox();
-+	refresh(false);
++	struct stat cs;
++	bool fresh = stat(STATE_DIR "/catalog.tsv", &cs) == 0 && time(NULL) - cs.st_mtime < 6 * 3600;
++	if (fresh)
++		load_list(); // the daily check keeps it current; START refreshes by hand
++	else
++		refresh(false);
 +	if (!napps && !nfiles) {
 +		char e[256];
 +		err_text(e, sizeof(e));
@@ -175798,7 +175859,8 @@ index 0000000..008afa1
 +
 +		int W = screen->w, pad = BENTO_S(24), g = BENTO_S(14);
 +		char sub[120];
-+		snprintf(sub, sizeof(sub), L("%d apps · signed catalog", "%d приложений · подписанный каталог"), napps);
++		snprintf(sub, sizeof(sub), L("%d %s · signed catalog", "%d %s · подписанный каталог"), napps,
++				 ru ? plural(napps, "приложение", "приложения", "приложений") : (napps == 1 ? "app" : "apps"));
 +		Bento_header(screen, L("Duck Shop", "Утиная лавка"), sub);
 +		int y = Bento_top();
 +		draw_tabs(tab, y);
@@ -184769,7 +184831,7 @@ index 55bc87c..e922f0b 100644
  	bool dirty = true;
 diff --git a/workspace/all/settings/settings_components.c b/workspace/all/settings/settings_components.c
 new file mode 100644
-index 0000000..5c34893
+index 0000000..fec0548
 --- /dev/null
 +++ b/workspace/all/settings/settings_components.c
 @@ -0,0 +1,463 @@
@@ -184988,11 +185050,11 @@ index 0000000..5c34893
 +
 +static void fmt_size(long long b, char* out, int sz) {
 +	if (b >= 1024LL * 1024 * 1024)
-+		snprintf(out, (size_t)sz, ru ? "%.1f ГБ" : "%.1f GB", b / 1073741824.0);
++		snprintf(out, (size_t)sz, ru ? "%.1f\u00a0ГБ" : "%.1f\u00a0GB", b / 1073741824.0);
 +	else if (b >= 1024 * 1024)
-+		snprintf(out, (size_t)sz, ru ? "%.0f МБ" : "%.0f MB", b / 1048576.0);
++		snprintf(out, (size_t)sz, ru ? "%.0f\u00a0МБ" : "%.0f\u00a0MB", b / 1048576.0);
 +	else
-+		snprintf(out, (size_t)sz, ru ? "%.0f КБ" : "%.0f KB", b / 1024.0);
++		snprintf(out, (size_t)sz, ru ? "%.0f\u00a0КБ" : "%.0f\u00a0KB", b / 1024.0);
 +	if (ru)
 +		for (char* c = out; *c; c++)
 +			if (*c == '.')

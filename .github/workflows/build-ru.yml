@@ -189,19 +189,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zipmerge
 
-      - name: Build the Rust helpers (iptvcheck for Online TV, cardscan for Card Cleanup)
-        # Optional: without them Online TV and Card Cleanup use their built-in C code.
-        continue-on-error: true
+      - name: Install Rust
         run: |
           if ! command -v rustup >/dev/null 2>&1; then
             curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-            . "$HOME/.cargo/env"
           fi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Rust tests (signature, install and roll back, card scan, channel check)
+        # A failing test stops the build: a firmware whose shop core is broken is not published.
+        run: |
+          for c in lavka cardscan iptvcheck; do
+            echo "== $c"
+            cargo test --manifest-path workspace/all/$c/Cargo.toml
+          done
+
+      - name: Build the Rust programs (lavka for the Duck Shop, iptvcheck for Online TV, cardscan for Card Cleanup)
+        run: |
           rustup target add aarch64-unknown-linux-musl
           T=aarch64-unknown-linux-musl
-          cargo build --release --manifest-path workspace/all/iptvcheck/Cargo.toml --target $T
-          cargo build --release --manifest-path workspace/all/cardscan/Cargo.toml --target $T
+          for c in lavka iptvcheck cardscan; do
+            cargo build --release --manifest-path workspace/all/$c/Cargo.toml --target $T
+          done
           for p in tg5040 tg5050; do
+            cp workspace/all/lavka/target/$T/release/lavka "skeleton/SYSTEM/$p/paks/Tools/Duck Shop.pak/"
             cp workspace/all/iptvcheck/target/$T/release/iptvcheck "skeleton/SYSTEM/$p/paks/Tools/Media Player.pak/"
             cp workspace/all/cardscan/target/$T/release/cardscan "skeleton/SYSTEM/$p/paks/Tools/Game Check.pak/"
           done
@@ -232,6 +243,13 @@ jobs:
       - name: Special
         run: make special
 
+      - name: Apps for the Duck Shop
+        # Every app of this build, for the apps repository (duck-px/nx-apps): its workflow takes the
+        # ones in its catalog from this file of the latest Release, packs, signs and publishes them.
+        run: |
+          (cd build/SYSTEM/${{ env.PLATFORM }}/paks && zip -qry "$GITHUB_WORKSPACE/nx-apps-paks-${{ env.PLATFORM }}.zip" Tools)
+          ls -la nx-apps-paks-*.zip
+
       - name: Package
         run: |
           case "${{ env.DEVICE }}" in
@@ -261,7 +279,7 @@ jobs:
 
           Подробности — в README репозитория.
           EOF
-          gh release create "$RU_TAG" releases/*.zip \
+          gh release create "$RU_TAG" releases/*.zip nx-apps-paks-*.zip \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "NX Redux · Русское издание+ · ${RU_TAG#v2.5.1-}" \

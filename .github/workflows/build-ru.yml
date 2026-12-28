@@ -189,6 +189,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zipmerge
 
+      - name: Build the Rust helpers (iptvcheck for Online TV)
+        # Optional: without it Online TV checks channels with its built-in C check.
+        continue-on-error: true
+        run: |
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          rustup target add aarch64-unknown-linux-musl
+          cargo build --release --manifest-path workspace/all/iptvcheck/Cargo.toml --target aarch64-unknown-linux-musl
+          for p in tg5040 tg5050; do
+            cp workspace/all/iptvcheck/target/aarch64-unknown-linux-musl/release/iptvcheck "skeleton/SYSTEM/$p/paks/Tools/Media Player.pak/"
+          done
+
       - name: Setup
         run: make setup
 

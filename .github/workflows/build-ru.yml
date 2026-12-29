@@ -196,24 +196,23 @@ jobs:
           fi
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
-      - name: Rust tests (signature, install and roll back, card scan, channel check)
+      - name: Rust tests (signature, install and roll back, card scan)
         # A failing test stops the build: a firmware whose shop core is broken is not published.
         run: |
-          for c in lavka cardscan iptvcheck; do
+          for c in lavka cardscan; do
             echo "== $c"
             cargo test --manifest-path workspace/all/$c/Cargo.toml
           done
 
-      - name: Build the Rust programs (lavka for the Duck Shop, iptvcheck for Online TV, cardscan for Card Cleanup)
+      - name: Build the Rust programs (lavka for the Duck Shop, cardscan for Card Cleanup)
         run: |
           rustup target add aarch64-unknown-linux-musl
           T=aarch64-unknown-linux-musl
-          for c in lavka iptvcheck cardscan; do
+          for c in lavka cardscan; do
             cargo build --release --manifest-path workspace/all/$c/Cargo.toml --target $T
           done
           for p in tg5040 tg5050; do
             cp workspace/all/lavka/target/$T/release/lavka "skeleton/SYSTEM/$p/paks/Tools/Duck Shop.pak/"
-            cp workspace/all/iptvcheck/target/$T/release/iptvcheck "skeleton/SYSTEM/$p/paks/Tools/Media Player.pak/"
             cp workspace/all/cardscan/target/$T/release/cardscan "skeleton/SYSTEM/$p/paks/Tools/Game Check.pak/"
           done
 
@@ -244,8 +243,8 @@ jobs:
         run: make special
 
       - name: Apps for the Duck Shop
-        # Every app of this build, for the apps repository (duck-px/nx-apps): its workflow takes the
-        # ones in its catalog from this file of the latest Release, packs, signs and publishes them.
+        # Every app of this build, for the apps repository (duck-px/nx-apps). Its apps are built there now,
+        # but its workflow still opens this file of the latest Release (an app may be "from: firmware").
         run: |
           (cd build/SYSTEM/${{ env.PLATFORM }}/paks && zip -qry "$GITHUB_WORKSPACE/nx-apps-paks-${{ env.PLATFORM }}.zip" Tools)
           ls -la nx-apps-paks-*.zip

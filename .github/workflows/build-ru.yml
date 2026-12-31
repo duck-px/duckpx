@@ -1,11 +1,11 @@
 ---
-# Сборка NX Redux с русским интерфейсом.
+# Сборка прошивки DuckPX на основе NX Redux.
 # Берёт исходники NX Redux у автора (nx-redux/nx-handheld, тег v2.5.1),
-# накладывает nx-redux-ru.patch из этого репозитория и собирает прошивку.
+# накладывает duckpx.patch из этого репозитория и собирает прошивку.
 # Запускается сам после сохранения этого файла (или вкладка Actions -> Run workflow).
 # Другое устройство: поменяйте DEVICE ниже на brick или smartpro.
-# Результат: внизу страницы запуска, раздел Artifacts -> NXRedux-RU.
-name: Build NX Redux Russian Edition+
+# Результат: внизу страницы запуска, раздел Artifacts -> DuckPX.
+name: Build DuckPX
 
 # yamllint disable-line rule:truthy
 on:
@@ -14,7 +14,7 @@ on:
       - main
     paths:
       - ".github/workflows/build-ru.yml"
-      - "nx-redux-ru.patch"
+      - "duckpx.patch"
   workflow_dispatch:
 
 permissions:
@@ -46,8 +46,8 @@ jobs:
         with:
           path: ru-patch
 
-      - name: Apply Russian Edition+ (adds the Neo Geo CD core)
-        run: git apply --binary --whitespace=nowarn ru-patch/nx-redux-ru.patch && rm -rf ru-patch
+      - name: Apply DuckPX (adds the Neo Geo CD core)
+        run: git apply --binary --whitespace=nowarn ru-patch/duckpx.patch && rm -rf ru-patch
 
       - name: Generate cores matrix
         id: cores
@@ -103,8 +103,8 @@ jobs:
         with:
           path: ru-patch
 
-      - name: Apply Russian Edition+
-        run: git apply --binary --whitespace=nowarn ru-patch/nx-redux-ru.patch && rm -rf ru-patch
+      - name: Apply DuckPX
+        run: git apply --binary --whitespace=nowarn ru-patch/duckpx.patch && rm -rf ru-patch
 
       - name: Restore cached core
         id: cache
@@ -178,9 +178,9 @@ jobs:
         with:
           path: ru-patch
 
-      - name: Apply Russian translation
+      - name: Apply DuckPX
         run: |
-          git apply --binary --whitespace=nowarn ru-patch/nx-redux-ru.patch
+          git apply --binary --whitespace=nowarn ru-patch/duckpx.patch
           rm -rf ru-patch
           python3 scripts/i18n/gen-i18n.py
 
@@ -256,37 +256,41 @@ jobs:
             brick)    DEV="brick=tg5040,768p,1024x768" ;;
             smartpro) DEV="smartpro=tg5040,720p,1280x720" ;;
           esac
-          make package DEVICES="$DEV" BUILD_TAG=${{ env.RU_TAG }} RELEASE_NAME=NXRedux-${{ env.RU_TAG }}
+          make package DEVICES="$DEV" BUILD_TAG=${{ env.RU_TAG }} RELEASE_NAME=DuckPX-${{ env.RU_TAG }}
+          # ru44 and older look for the old name when GitHub's API does not answer. Only this first DuckPX release
+          # needs the second file: delete these three lines after it.
+          for f in releases/DuckPX-*.zip; do
+            cp "$f" "releases/NXRedux-${f#releases/DuckPX-}"
+          done
 
       - name: Upload firmware
         uses: actions/upload-artifact@v6.0.0
         with:
-          name: NXRedux-RU
-          path: releases/*.zip
+          name: DuckPX
+          path: releases/DuckPX-*.zip
 
       - name: Publish Release
-        # The asset keeps the original's naming (NXRedux-<tag>-<device>.zip): the on-device updater builds its
-        # download URL from the tag alone.
+        # DuckPX-<tag>-<device>.zip: the on-device updater builds its download URL from the tag alone.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # The list of changes comes with the patch; the console shows it before an update.
           CHANGES="$(cat CHANGES-RU.md 2>/dev/null || echo '- Исправления и улучшения')"
           cat > notes.md <<EOF
-          **NX Redux · Русское издание+** — сборка ${RU_TAG} (на основе NX Redux 2.5.1).
+          **DuckPX** — сборка ${RU_TAG} (на основе NX Redux 2.5.1).
 
           **Что нового**
 
           ${CHANGES}
 
-          **Установка:** распакуйте zip в корень SD-карты с заменой файлов и включите приставку.
-          **Обновление:** Настройки → Об устройстве → Обновление — приставка скачает эту версию сама.
+          **Установка:** распакуйте файл «DuckPX-…zip» в корень SD-карты с заменой файлов и включите приставку.
+          **Обновление:** Настройки → Об устройстве → Обновление — приставка скачает эту версию сама. Файл «NXRedux-…zip» — та же прошивка, он нужен приставкам со старой версией.
 
           Подробности — в README репозитория.
           EOF
           gh release create "$RU_TAG" releases/*.zip nx-apps-paks-*.zip \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --title "NX Redux · Русское издание+ · ${RU_TAG#v2.5.1-}" \
+            --title "DuckPX · ${RU_TAG#v2.5.1-}" \
             --notes-file notes.md \
             --latest

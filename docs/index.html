@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<title>Что случилось? · DuckPX</title>
+<link rel="preload" href="inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(inter-Regular.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(inter-SemiBold.woff2) format("woff2")}
+:root{color-scheme:dark;--text:#F5F5F7;--soft:#8C8C96;--line:#2E2E34;--blue:#3DB2FF;--ease-out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;margin:0}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;color:var(--text);font:400 17px/24px Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{min-height:inherit;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:max(32px,env(safe-area-inset-top)) 32px max(32px,env(safe-area-inset-bottom))}
+img{display:block;width:72px;height:72px;margin-left:-6px}
+h1{margin-top:56px;font-weight:600;font-size:40px;line-height:44px;letter-spacing:-.025em;text-wrap:balance}
+.soft{color:var(--soft)}
+#from{margin-top:12px;white-space:pre-line}
+#msg{display:block;width:100%;margin-top:48px;padding:0 0 16px;min-height:80px;field-sizing:content;resize:none;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;color:var(--text);font:400 20px/28px Inter,system-ui,sans-serif;caret-color:var(--blue);transition:border-color 160ms ease}
+#msg::placeholder{color:var(--soft);opacity:1}
+#msg:focus{outline:none;border-color:var(--blue)}
+#msg[aria-invalid=true]{border-color:#FF8278}
+#err{min-height:24px;margin-top:12px;color:#FF8278;font-size:15px}
+.end{margin-top:auto;padding-top:32px;display:grid;gap:8px;text-align:center}
+#go{display:grid;place-items:center;height:60px;border-radius:30px;background:var(--text);color:#000;font-weight:600;text-decoration:none;touch-action:manipulation;transition:transform 160ms var(--ease-out)}
+#copy{height:48px;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer;touch-action:manipulation;transition:transform 160ms var(--ease-out)}
+#go:active,#copy:active{transform:scale(.97)}
+#go:focus-visible,#copy:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:30px}
+@media (hover:hover) and (pointer:fine){#copy:hover{color:var(--text)}#go:hover{background:#fff}}
+@media (prefers-reduced-motion:reduce){#go,#copy{transition:none}#go:active,#copy:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<img src="logo.png" alt="DuckPX" width="72" height="72">
+<h1><label for="msg">Что случилось?</label></h1>
+<p class="soft" id="from">DuckPX</p>
+<textarea id="msg" name="msg" maxlength="800" autocomplete="off" placeholder="Какая игра и что вы делали…" aria-describedby="err"></textarea>
+<p id="err" role="alert"></p>
+<div class="end">
+<a id="go" href="https://github.com/duck-px/duckpx/issues/new" rel="noopener noreferrer">Продолжить на&nbsp;GitHub</a>
+<button type="button" id="copy" aria-live="polite">Скопировать текст</button>
+</div>
+</main>
+<script src="code.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), R = decode(location.hash.slice(1).toUpperCase());
+// a damaged or missing code is not an error: the page works the same, only without the line about the device
+if (R) $("from").textContent = [R.sys, R.err && R.err[0].toUpperCase() + R.err.slice(1)].filter(Boolean).join("\n") || ("DuckPX " + R.ru).trim();
+const say = () => $("msg").value.trim();
+const text = () => say() + "\n\n" + (R ? [("DuckPX " + R.ru).trim(), R.dev, R.sys, R.err].filter(Boolean).join(", ") : "DuckPX");
+function link() {
+	const first = say().split("\n")[0], title = first.length > 70 ? first.slice(0, 69) + "…" : first;
+	$("go").href = "https://github.com/duck-px/duckpx/issues/new?title=" + encodeURIComponent(title) + "&body=" +
+		encodeURIComponent(text() + "\n\n<!-- Можно приложить фото экрана и журнал: он на карте приставки, в папке «Отчёты». -->");
+}
+function ready() {
+	const ok = !!say();
+	$("err").textContent = ok ? "" : "Напишите хотя бы пару слов";
+	$("msg").setAttribute("aria-invalid", !ok);
+	if (!ok) $("msg").focus();
+	return ok;
+}
+$("msg").addEventListener("input", () => { link(); if ($("err").textContent && say()) ready(); });
+$("go").addEventListener("click", e => { if (!ready()) e.preventDefault(); });
+$("copy").addEventListener("click", async () => {
+	if (!ready()) return;
+	let t = "Скопировано";
+	try { await navigator.clipboard.writeText(text()); } catch (e) { t = "Не вышло, выделите текст пальцем"; }
+	$("copy").textContent = t; setTimeout(() => $("copy").textContent = "Скопировать текст", 2000);
+});
+link();
+</script>
+</body>
+</html>

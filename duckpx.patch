@@ -18,10 +18,10 @@ index bcc44f0..142295d 100644
  Measured 2026-09-19 with the panel hidden and the pad at rest, the daemon
 diff --git a/CHANGES-RU.md b/CHANGES-RU.md
 new file mode 100644
-index 0000000..a13bbb4
+index 0000000..8703f3c
 --- /dev/null
 +++ b/CHANGES-RU.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +- Прошивка теперь называется DuckPX. Игры, сохранения и настройки остаются на месте
 +- Новый вид без рамок и плашек, с крупным текстом. Светлая тема: Настройки → Оформление → Тема
 +- Утиная лавка: одно приложение на экране, понятные разделы и новые иконки
@@ -32,6 +32,7 @@ index 0000000..a13bbb4
 +- Сообщить об ошибке: наведите телефон на код в «Настройки → Об устройстве»
 +- Утка DuckPX с первого кадра. Прежний логотип сохраняется на карте
 +- Начиная со следующего обновления: крупные проценты, а если новая версия не запустится, приставка сама вернёт прежнюю
++- Исправлено: прошивка не отмечала удачный запуск, и следующее обновление могло само откатиться
 diff --git a/Makefile b/Makefile
 index bc29e47..437c92e 100644
 --- a/Makefile
@@ -2674,6 +2675,53 @@ index eeb6d40..0000000
 -  "$TMP/got.txt" || { echo "FAIL: arg mapping: $(cat "$TMP/got.txt")" >&2; exit 1; }
 -grep -qF "CWD=$TMP/pak" "$TMP/got.txt" || { echo "FAIL: cwd not pak dir: $(cat "$TMP/got.txt")" >&2; exit 1; }
 -echo "PASS: test-artfetch-sh"
+diff --git a/scripts/tests/test-boot-good-start.sh b/scripts/tests/test-boot-good-start.sh
+new file mode 100755
+index 0000000..c498631
+--- /dev/null
++++ b/scripts/tests/test-boot-good-start.sh
+@@ -0,0 +1,41 @@
++#!/usr/bin/env bash
++# Host test for nx_good in MinUI.pak/launch.sh: once nextui has stamped its first frame, the start counts
++# as good (the trial of a new version ends) and its times are kept. The stamp is taken from nextui.c's own
++# format, so the two sides cannot drift apart: then every update would be rolled back after three starts.
++set -euo pipefail
++cd "$(dirname "$0")/../.."
++FAIL=0; fail() { echo "FAIL: $*" >&2; FAIL=1; }
++BB="$(command -v busybox || true)"; SH="${BB:+$BB sh}"; SH="${SH:-sh}"
++SRC=workspace/all/nextui/nextui.c
++FMT="$(sed -n '/^static void bootStamp/,/^}/s/.*fprintf(file, "\([^"]*\)".*/\1/p' $SRC)"
++grep -q 'bootStamp("first frame")' $SRC && [ -n "$FMT" ] || fail "no first frame stamp in $SRC"
++
++for p in tg5040 tg5050; do
++	TMP="$(mktemp -d)"; L="skeleton/SYSTEM/$p/paks/MinUI.pak/launch.sh"; U="$TMP/user"; B="$TMP/boottime"
++	{ echo 'sync() { :; }'; sed -n '/^nx_good() {/,/^}/p' "$L"; echo nx_good; } |
++		sed -e "s#/tmp/nextui_boottime#$B#g" -e "s#/tmp/nx_good#$TMP/good#g" > "$TMP/t.sh"
++	run() { SHARED_USERDATA_PATH="$U" SYSTEM_PATH="$TMP" NX_TRIAL="$U/nx-update" $SH "$TMP/t.sh"; }
++	mkdir -p "$U/nx-update"; printf 'DuckPX\nabc\nv2.5.1-ru46\nday\n' > "$TMP/version.txt"
++	echo "ru46|ru45" > "$U/nx-update/trial"; echo x > "$U/nx-update/starts"
++
++	echo "launch script 5.10 9.00" > "$B"
++	printf "$FMT" start "7.20 9.50" >> "$B"
++	run || true
++	[ -f "$U/nx-update/trial" ] || fail "$p: good before the menu was there"
++
++	printf "$FMT" "first frame" "8.30 9.90" >> "$B"
++	printf "$FMT" "first frame" "99.00 9.90" >> "$B" # back from a game
++	run || fail "$p: nx_good failed"
++	[ ! -e "$U/nx-update/trial" ] && [ ! -e "$U/nx-update/starts" ] || fail "$p: still on trial after the menu came"
++	[ -f "$U/boot-logo/started" ] || fail "$p: good start not marked for the boot logo"
++	grep -q 'ru46 .*launch script 5.10, .*first frame 8.30$' "$U/nx-boot-times.txt" 2>/dev/null || fail "$p: times: $(cat "$U/nx-boot-times.txt" 2>&1)"
++
++	# the loop that waits for the menu looks for the same line
++	pat="$(sed -n 's/.*while ! grep -q "\([^"]*\)" .*boottime.*/\1/p' "$L")"
++	[ -n "$pat" ] && grep -q "$pat" "$B" || fail "$p: the waiting loop misses the stamp"
++	for _ in $(seq 12); do rm -f "$TMP/good"; run; done
++	[ "$(wc -l < "$U/nx-boot-times.txt")" = 10 ] || fail "$p: not ten starts kept"
++	rm -rf "$TMP"
++done
++[ $FAIL = 0 ] && echo "PASS: test-boot-good-start"
++exit $FAIL
 diff --git a/scripts/tests/test-boot-update-zip-check.sh b/scripts/tests/test-boot-update-zip-check.sh
 index 8fe854c..fede361 100755
 --- a/scripts/tests/test-boot-update-zip-check.sh
@@ -279290,7 +279338,7 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
-index 833c477..0b7ee87 100755
+index 833c477..bb6d180 100755
 --- a/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5040/paks/MinUI.pak/launch.sh
 @@ -34,14 +34,123 @@ fi
@@ -279506,7 +279554,7 @@ index 833c477..0b7ee87 100755
 +# normal way): .tmp_update/nx-update.sh counts the starts and brings the previous version back after three.
 +NX_TRIAL="$SHARED_USERDATA_PATH/nx-update"
 +nx_good() {
-+	grep -q "^first frame" /tmp/nextui_boottime 2> /dev/null || return
++	grep -q "^nextui first frame" /tmp/nextui_boottime 2> /dev/null || return
 +	[ -f /tmp/nx_good ] && return
 +	touch /tmp/nx_good
 +	rm -f "$NX_TRIAL/trial" "$NX_TRIAL/starts" "$NX_TRIAL"/start-*.txt
@@ -279517,13 +279565,13 @@ index 833c477..0b7ee87 100755
 +		tail -n 9 "$NX_BOOTS" 2> /dev/null
 +		echo "$(sed -n 3p "$SYSTEM_PATH/version.txt" 2> /dev/null) $(date '+%Y-%m-%d %H:%M'): $(awk '
 +			{ t = $(NF - 1); sub(/ [^ ]+ [^ ]+$/, ""); printf "%s%s %s", n++ ? ", " : "", $0, t }
-+			/^first frame/ { exit }' /tmp/nextui_boottime)"
++			/^nextui first frame/ { exit }' /tmp/nextui_boottime)"
 +	} > "$NX_BOOTS.new" && mv -f "$NX_BOOTS.new" "$NX_BOOTS"
 +	sync
 +}
 +(
 +	i=0
-+	while ! grep -q "^first frame" /tmp/nextui_boottime 2> /dev/null && [ $i -lt 600 ]; do
++	while ! grep -q "^nextui first frame" /tmp/nextui_boottime 2> /dev/null && [ $i -lt 600 ]; do
 +		sleep 1
 +		i=$((i + 1))
 +	done
@@ -301211,7 +301259,7 @@ index e50e590..1d4af93 100755
  
  # Read-only lower layers, device variant preferred (mirrors Config_load,
 diff --git a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
-index 29b3b21..7a3b7b2 100755
+index 29b3b21..9a1a29b 100755
 --- a/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
 +++ b/skeleton/SYSTEM/tg5050/paks/MinUI.pak/launch.sh
 @@ -29,14 +29,111 @@ fi
@@ -301421,7 +301469,7 @@ index 29b3b21..7a3b7b2 100755
 +# normal way): .tmp_update/nx-update.sh counts the starts and brings the previous version back after three.
 +NX_TRIAL="$SHARED_USERDATA_PATH/nx-update"
 +nx_good() {
-+	grep -q "^first frame" /tmp/nextui_boottime 2> /dev/null || return
++	grep -q "^nextui first frame" /tmp/nextui_boottime 2> /dev/null || return
 +	[ -f /tmp/nx_good ] && return
 +	touch /tmp/nx_good
 +	rm -f "$NX_TRIAL/trial" "$NX_TRIAL/starts" "$NX_TRIAL"/start-*.txt
@@ -301432,13 +301480,13 @@ index 29b3b21..7a3b7b2 100755
 +		tail -n 9 "$NX_BOOTS" 2> /dev/null
 +		echo "$(sed -n 3p "$SYSTEM_PATH/version.txt" 2> /dev/null) $(date '+%Y-%m-%d %H:%M'): $(awk '
 +			{ t = $(NF - 1); sub(/ [^ ]+ [^ ]+$/, ""); printf "%s%s %s", n++ ? ", " : "", $0, t }
-+			/^first frame/ { exit }' /tmp/nextui_boottime)"
++			/^nextui first frame/ { exit }' /tmp/nextui_boottime)"
 +	} > "$NX_BOOTS.new" && mv -f "$NX_BOOTS.new" "$NX_BOOTS"
 +	sync
 +}
 +(
 +	i=0
-+	while ! grep -q "^first frame" /tmp/nextui_boottime 2> /dev/null && [ $i -lt 600 ]; do
++	while ! grep -q "^nextui first frame" /tmp/nextui_boottime 2> /dev/null && [ $i -lt 600 ]; do
 +		sleep 1
 +		i=$((i + 1))
 +	done
